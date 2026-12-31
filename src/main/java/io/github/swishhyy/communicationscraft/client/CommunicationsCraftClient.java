@@ -2,10 +2,13 @@ package io.github.swishhyy.communicationscraft.client;
 
 import io.github.swishhyy.communicationscraft.CommunicationsCraft;
 import io.github.swishhyy.communicationscraft.ModContent;
+import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.DyeColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -30,6 +33,10 @@ public final class CommunicationsCraftClient {
                 event.register((stack, tint) -> color.getTextureDiffuseColor(), ModContent.FRAMING.get(color).get());
             }
         });
+        // Shows the walkie-talkie's red light while it is switched to talk.
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ItemProperties.register(
+                ModContent.WALKIE_TALKIE.get(), CommunicationsCraft.id("transmitting"),
+                (stack, level, entity, seed) -> WalkieTalkieItem.isTransmitting(stack) ? 1 : 0)));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientRadio.tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientRadio.reset());
     }

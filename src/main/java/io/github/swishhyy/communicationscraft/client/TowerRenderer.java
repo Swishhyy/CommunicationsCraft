@@ -32,7 +32,7 @@ final class TowerRenderer implements BlockEntityRenderer<TowerBaseBlockEntity> {
         if (antennaLit) box(buffer, pose.last(), 0.40F, height + 1.02F, 0.60F, height + 1.14F, ANTENNA);
         if (base.hasAntenna() && BootSequence.beaconLit(base.phase(), elapsed, height)) {
             int color = time % (2 * BLINK_TICKS) < BLINK_TICKS ? BEACON : BEACON_DIM;
-            box(buffer, pose.last(), 0.42F, height + 1.94F, 0.58F, height + 2.10F, color);
+            box(buffer, pose.last(), 0.42F, height + 1.88F, 0.58F, height + 2.01F, color);
         }
     }
 

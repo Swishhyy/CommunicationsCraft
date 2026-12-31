@@ -1,54 +1,207 @@
 {
-  "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "all": "communicationscraft:block/metal_framing",
-    "particle": "communicationscraft:block/metal_framing"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "north"
-        },
-        "south": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "south"
-        },
-        "east": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "east"
-        },
-        "west": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "west"
-        },
-        "up": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "up"
-        },
-        "down": {
-          "texture": "#all",
-          "tintindex": 0,
-          "cullface": "down"
-        }
-      }
-    }
-  ]
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"particle": "communicationscraft:block/framing_beam",
+		"beam": "communicationscraft:block/framing_beam",
+		"brace": "communicationscraft:block/framing_brace"
+	},
+	"elements": [
+		{
+			"name": "beam_y",
+			"from": [0, 0, 0],
+			"to": [2, 16, 2],
+			"faces": {
+				"north": {"uv": [14, 0, 16, 16], "texture": "#beam", "cullface": "north", "tintindex": 0},
+				"east": {"uv": [14, 0, 16, 16], "texture": "#beam", "tintindex": 0},
+				"south": {"uv": [0, 0, 2, 16], "texture": "#beam", "tintindex": 0},
+				"west": {"uv": [0, 0, 2, 16], "texture": "#beam", "cullface": "west", "tintindex": 0},
+				"up": {"uv": [0, 0, 2, 2], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [0, 14, 2, 16], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_x",
+			"from": [2, 0, 0],
+			"to": [14, 2, 2],
+			"faces": {
+				"north": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "north", "tintindex": 0},
+				"south": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0},
+				"down": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_z",
+			"from": [0, 0, 2],
+			"to": [2, 2, 14],
+			"faces": {
+				"east": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0},
+				"west": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "west", "tintindex": 0},
+				"up": {"uv": [0, 2, 2, 14], "texture": "#beam", "tintindex": 0},
+				"down": {"uv": [0, 2, 2, 14], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_y",
+			"from": [0, 0, 14],
+			"to": [2, 16, 16],
+			"faces": {
+				"north": {"uv": [14, 0, 16, 16], "texture": "#beam", "tintindex": 0},
+				"east": {"uv": [0, 0, 2, 16], "texture": "#beam", "tintindex": 0},
+				"south": {"uv": [0, 0, 2, 16], "texture": "#beam", "cullface": "south", "tintindex": 0},
+				"west": {"uv": [14, 0, 16, 16], "texture": "#beam", "cullface": "west", "tintindex": 0},
+				"up": {"uv": [0, 14, 2, 16], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [0, 0, 2, 2], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_x",
+			"from": [2, 0, 14],
+			"to": [14, 2, 16],
+			"faces": {
+				"north": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0},
+				"south": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "south", "tintindex": 0},
+				"up": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0},
+				"down": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_z",
+			"from": [0, 14, 2],
+			"to": [2, 16, 14],
+			"faces": {
+				"east": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0},
+				"west": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "west", "tintindex": 0},
+				"up": {"uv": [0, 2, 2, 14], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [0, 2, 2, 14], "texture": "#beam", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_y",
+			"from": [14, 0, 0],
+			"to": [16, 16, 2],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 16], "texture": "#beam", "cullface": "north", "tintindex": 0},
+				"east": {"uv": [14, 0, 16, 16], "texture": "#beam", "cullface": "east", "tintindex": 0},
+				"south": {"uv": [14, 0, 16, 16], "texture": "#beam", "tintindex": 0},
+				"west": {"uv": [0, 0, 2, 16], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [14, 0, 16, 2], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [14, 14, 16, 16], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_x",
+			"from": [2, 14, 0],
+			"to": [14, 16, 2],
+			"faces": {
+				"north": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "north", "tintindex": 0},
+				"south": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_z",
+			"from": [14, 0, 2],
+			"to": [16, 2, 14],
+			"faces": {
+				"east": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "east", "tintindex": 0},
+				"west": {"uv": [2, 14, 14, 16], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [14, 2, 16, 14], "texture": "#beam", "tintindex": 0},
+				"down": {"uv": [14, 2, 16, 14], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_y",
+			"from": [14, 0, 14],
+			"to": [16, 16, 16],
+			"faces": {
+				"north": {"uv": [0, 0, 2, 16], "texture": "#beam", "tintindex": 0},
+				"east": {"uv": [0, 0, 2, 16], "texture": "#beam", "cullface": "east", "tintindex": 0},
+				"south": {"uv": [14, 0, 16, 16], "texture": "#beam", "cullface": "south", "tintindex": 0},
+				"west": {"uv": [14, 0, 16, 16], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [14, 14, 16, 16], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [14, 0, 16, 2], "texture": "#beam", "cullface": "down", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_x",
+			"from": [2, 14, 14],
+			"to": [14, 16, 16],
+			"faces": {
+				"north": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0},
+				"south": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "south", "tintindex": 0},
+				"up": {"uv": [2, 14, 14, 16], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0}
+			}
+		},
+		{
+			"name": "beam_z",
+			"from": [14, 14, 2],
+			"to": [16, 16, 14],
+			"faces": {
+				"east": {"uv": [2, 0, 14, 2], "texture": "#beam", "cullface": "east", "tintindex": 0},
+				"west": {"uv": [2, 0, 14, 2], "texture": "#beam", "tintindex": 0},
+				"up": {"uv": [14, 2, 16, 14], "texture": "#beam", "cullface": "up", "tintindex": 0},
+				"down": {"uv": [14, 2, 16, 14], "texture": "#beam", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [2, 2, 1],
+			"to": [14, 14, 1],
+			"faces": {
+				"north": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"south": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [1, 2, 2],
+			"to": [1, 14, 14],
+			"faces": {
+				"east": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"west": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [2, 1, 2],
+			"to": [14, 1, 14],
+			"faces": {
+				"up": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"down": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [2, 2, 15],
+			"to": [14, 14, 15],
+			"faces": {
+				"north": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"south": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [15, 2, 2],
+			"to": [15, 14, 14],
+			"faces": {
+				"east": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"west": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		},
+		{
+			"name": "brace",
+			"from": [2, 15, 2],
+			"to": [14, 15, 14],
+			"faces": {
+				"up": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0},
+				"down": {"uv": [2, 2, 14, 14], "texture": "#brace", "tintindex": 0}
+			}
+		}
+	]
 }

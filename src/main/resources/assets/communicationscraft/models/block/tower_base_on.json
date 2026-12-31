@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "communicationscraft:block/tower_base",
   "textures": {
-    "top": "communicationscraft:block/tower_base_top",
-    "front": "communicationscraft:block/tower_base_front_on",
-    "side": "communicationscraft:block/tower_base_side"
+    "front": "communicationscraft:block/tower_base_front_on"
   }
 }

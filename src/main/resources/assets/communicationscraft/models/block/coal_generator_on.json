@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "communicationscraft:block/coal_generator",
   "textures": {
-    "top": "communicationscraft:block/coal_generator_top",
-    "front": "communicationscraft:block/coal_generator_front_on",
-    "side": "communicationscraft:block/coal_generator_side"
+    "front": "communicationscraft:block/coal_generator_front_on"
   }
 }

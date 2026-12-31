@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:item/walkie_talkie",
+  "textures": {
+    "front": "communicationscraft:item/walkie_front_on"
+  }
+}

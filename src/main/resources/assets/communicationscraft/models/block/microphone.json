@@ -1,139 +1,149 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "b": "communicationscraft:block/microphone_body",
-    "g": "communicationscraft:block/microphone_grille",
-    "l": "communicationscraft:block/microphone_light",
-    "particle": "communicationscraft:block/microphone_body"
-  },
-  "elements": [
-    {
-      "from": [
-        4,
-        0,
-        4
-      ],
-      "to": [
-        12,
-        2,
-        12
-      ],
-      "faces": {
-        "north": {
-          "texture": "#b"
-        },
-        "south": {
-          "texture": "#b"
-        },
-        "east": {
-          "texture": "#b"
-        },
-        "west": {
-          "texture": "#b"
-        },
-        "up": {
-          "texture": "#b"
-        },
-        "down": {
-          "texture": "#b"
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        2,
-        7
-      ],
-      "to": [
-        9,
-        8,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#b"
-        },
-        "south": {
-          "texture": "#b"
-        },
-        "east": {
-          "texture": "#b"
-        },
-        "west": {
-          "texture": "#b"
-        },
-        "up": {
-          "texture": "#b"
-        },
-        "down": {
-          "texture": "#b"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        8,
-        6
-      ],
-      "to": [
-        10,
-        9,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#l"
-        },
-        "south": {
-          "texture": "#l"
-        },
-        "east": {
-          "texture": "#l"
-        },
-        "west": {
-          "texture": "#l"
-        },
-        "up": {
-          "texture": "#l"
-        },
-        "down": {
-          "texture": "#l"
-        }
-      }
-    },
-    {
-      "from": [
-        5.5,
-        9,
-        5.5
-      ],
-      "to": [
-        10.5,
-        14,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#g"
-        },
-        "south": {
-          "texture": "#g"
-        },
-        "east": {
-          "texture": "#g"
-        },
-        "west": {
-          "texture": "#g"
-        },
-        "up": {
-          "texture": "#g"
-        },
-        "down": {
-          "texture": "#g"
-        }
-      }
-    }
-  ]
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:block/dark_metal",
+		"dark": "communicationscraft:block/dark_metal",
+		"grille": "communicationscraft:block/microphone_grille",
+		"light": "communicationscraft:block/microphone_light",
+		"metal": "communicationscraft:block/antenna_metal"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [4, 0, 4],
+			"to": [12, 1, 12],
+			"faces": {
+				"north": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"east": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"south": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"west": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#dark"},
+				"down": {"uv": [4, 4, 12, 12], "texture": "#dark", "cullface": "down"}
+			}
+		},
+		{
+			"name": "base_step",
+			"from": [5, 1, 5],
+			"to": [11, 2, 11],
+			"faces": {
+				"north": {"uv": [5, 14, 11, 15], "texture": "#dark"},
+				"east": {"uv": [5, 14, 11, 15], "texture": "#dark"},
+				"south": {"uv": [5, 14, 11, 15], "texture": "#dark"},
+				"west": {"uv": [5, 14, 11, 15], "texture": "#dark"},
+				"up": {"uv": [5, 5, 11, 11], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "switch",
+			"from": [7, 2, 5.25],
+			"to": [9, 2.5, 6.25],
+			"faces": {
+				"north": {"uv": [7, 13.5, 9, 14], "texture": "#light"},
+				"east": {"uv": [9.75, 13.5, 10.75, 14], "texture": "#light"},
+				"south": {"uv": [7, 13.5, 9, 14], "texture": "#light"},
+				"west": {"uv": [5.25, 13.5, 6.25, 14], "texture": "#light"},
+				"up": {"uv": [7, 5.25, 9, 6.25], "texture": "#light"}
+			}
+		},
+		{
+			"name": "stem",
+			"from": [7.5, 2, 8.5],
+			"to": [8.5, 9.5, 9.5],
+			"faces": {
+				"north": {"uv": [7.5, 6.5, 8.5, 14], "texture": "#metal"},
+				"east": {"uv": [6.5, 6.5, 7.5, 14], "texture": "#metal"},
+				"south": {"uv": [7.5, 6.5, 8.5, 14], "texture": "#metal"},
+				"west": {"uv": [8.5, 6.5, 9.5, 14], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "yoke",
+			"from": [5.5, 9.5, 8.25],
+			"to": [6.25, 12, 9.25],
+			"faces": {
+				"north": {"uv": [9.75, 4, 10.5, 6.5], "texture": "#metal"},
+				"east": {"uv": [6.75, 4, 7.75, 6.5], "texture": "#metal"},
+				"south": {"uv": [5.5, 4, 6.25, 6.5], "texture": "#metal"},
+				"west": {"uv": [8.25, 4, 9.25, 6.5], "texture": "#metal"},
+				"up": {"uv": [5.5, 8.25, 6.25, 9.25], "texture": "#metal"},
+				"down": {"uv": [5.5, 6.75, 6.25, 7.75], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "yoke",
+			"from": [9.75, 9.5, 8.25],
+			"to": [10.5, 12, 9.25],
+			"faces": {
+				"north": {"uv": [5.5, 4, 6.25, 6.5], "texture": "#metal"},
+				"east": {"uv": [6.75, 4, 7.75, 6.5], "texture": "#metal"},
+				"south": {"uv": [9.75, 4, 10.5, 6.5], "texture": "#metal"},
+				"west": {"uv": [8.25, 4, 9.25, 6.5], "texture": "#metal"},
+				"up": {"uv": [9.75, 8.25, 10.5, 9.25], "texture": "#metal"},
+				"down": {"uv": [9.75, 6.75, 10.5, 7.75], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "yoke_bar",
+			"from": [5.5, 9, 8.25],
+			"to": [10.5, 9.5, 9.25],
+			"faces": {
+				"north": {"uv": [5.5, 6.5, 10.5, 7], "texture": "#metal"},
+				"east": {"uv": [6.75, 6.5, 7.75, 7], "texture": "#metal"},
+				"south": {"uv": [5.5, 6.5, 10.5, 7], "texture": "#metal"},
+				"west": {"uv": [8.25, 6.5, 9.25, 7], "texture": "#metal"},
+				"up": {"uv": [5.5, 8.25, 10.5, 9.25], "texture": "#metal"},
+				"down": {"uv": [5.5, 6.75, 10.5, 7.75], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "capsule",
+			"from": [6.5, 9.75, 7],
+			"to": [9.5, 12.75, 12],
+			"rotation": {"angle": 22.5, "axis": "x", "origin": [8, 10, 8]},
+			"faces": {
+				"north": {"uv": [6.5, 3.25, 9.5, 6.25], "texture": "#dark"},
+				"east": {"uv": [4, 3.25, 9, 6.25], "texture": "#dark"},
+				"south": {"uv": [6.5, 3.25, 9.5, 6.25], "texture": "#dark"},
+				"west": {"uv": [7, 3.25, 12, 6.25], "texture": "#dark"},
+				"up": {"uv": [6.5, 7, 9.5, 12], "texture": "#dark"},
+				"down": {"uv": [6.5, 4, 9.5, 9], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "on_air_ring",
+			"from": [6.25, 9.5, 6.25],
+			"to": [9.75, 13, 7],
+			"rotation": {"angle": 22.5, "axis": "x", "origin": [8, 10, 8]},
+			"faces": {
+				"north": {"uv": [6.25, 3, 9.75, 6.5], "texture": "#light"},
+				"east": {"uv": [9, 3, 9.75, 6.5], "texture": "#light"},
+				"south": {"uv": [6.25, 3, 9.75, 6.5], "texture": "#light"},
+				"west": {"uv": [6.25, 3, 7, 6.5], "texture": "#light"},
+				"up": {"uv": [6.25, 6.25, 9.75, 7], "texture": "#light"},
+				"down": {"uv": [6.25, 9, 9.75, 9.75], "texture": "#light"}
+			}
+		},
+		{
+			"name": "grille",
+			"from": [6.4, 9.65, 3],
+			"to": [9.6, 12.85, 6.25],
+			"rotation": {"angle": 22.5, "axis": "x", "origin": [8, 10, 8]},
+			"faces": {
+				"north": {"uv": [6.4, 3.15, 9.6, 6.35], "texture": "#grille"},
+				"east": {"uv": [9.75, 3.15, 13, 6.35], "texture": "#grille"},
+				"west": {"uv": [3, 3.15, 6.25, 6.35], "texture": "#grille"},
+				"up": {"uv": [6.4, 3, 9.6, 6.25], "texture": "#grille"},
+				"down": {"uv": [6.4, 9.75, 9.6, 13], "texture": "#grille"}
+			}
+		}
+	],
+	"display": {
+		"gui": {
+			"rotation": [30, -135, 0],
+			"translation": [0, 1, 0],
+			"scale": [0.9, 0.9, 0.9]
+		}
+	}
 }

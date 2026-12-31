@@ -1,65 +1,36 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "c": "communicationscraft:block/cable",
-    "s": "communicationscraft:block/cable_side",
-    "particle": "communicationscraft:block/cable"
-  },
-  "elements": [
-    {
-      "from": [
-        5.5,
-        5.5,
-        0
-      ],
-      "to": [
-        10.5,
-        10.5,
-        5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#c"
-        },
-        "east": {
-          "texture": "#s",
-          "uv": [
-            0,
-            5,
-            5,
-            10
-          ]
-        },
-        "west": {
-          "texture": "#s",
-          "uv": [
-            0,
-            5,
-            5,
-            10
-          ]
-        },
-        "up": {
-          "texture": "#s",
-          "uv": [
-            0,
-            5,
-            5,
-            10
-          ],
-          "rotation": 90
-        },
-        "down": {
-          "texture": "#s",
-          "uv": [
-            0,
-            5,
-            5,
-            10
-          ],
-          "rotation": 90
-        }
-      }
-    }
-  ]
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:block/cable_joint",
+		"joint": "communicationscraft:block/cable_joint",
+		"side": "communicationscraft:block/cable_side"
+	},
+	"elements": [
+		{
+			"name": "arm",
+			"from": [6, 6, 1],
+			"to": [10, 10, 5.5],
+			"faces": {
+				"east": {"uv": [10.5, 6, 15, 10], "texture": "#side"},
+				"west": {"uv": [1, 6, 5.5, 10], "texture": "#side"},
+				"up": {"uv": [1, 6, 5.5, 10], "rotation": 90, "texture": "#side"},
+				"down": {"uv": [1, 6, 5.5, 10], "rotation": 90, "texture": "#side"}
+			}
+		},
+		{
+			"name": "collar",
+			"from": [5.5, 5.5, 0],
+			"to": [10.5, 10.5, 1],
+			"faces": {
+				"north": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#joint", "cullface": "north"},
+				"east": {"uv": [15, 5.5, 16, 10.5], "texture": "#joint"},
+				"south": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#joint"},
+				"west": {"uv": [0, 5.5, 1, 10.5], "texture": "#joint"},
+				"up": {"uv": [5.5, 0, 10.5, 1], "texture": "#joint"},
+				"down": {"uv": [5.5, 15, 10.5, 16], "texture": "#joint"}
+			}
+		}
+	]
 }

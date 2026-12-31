@@ -49,11 +49,6 @@ public final class WalkieTalkieItem extends Item {
     }
 
     @Override
-    public boolean isFoil(ItemStack stack) {
-        return isTransmitting(stack);
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("communicationscraft.walkie.channel", channel(stack)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("communicationscraft.walkie.help").withStyle(ChatFormatting.DARK_GRAY));

@@ -43,7 +43,7 @@ public final class ModContent {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, CommunicationsCraft.ID);
 
-    public static final DeferredBlock<TowerBaseBlock> TOWER_BASE = block("tower_base", TowerBaseBlock::new, metal());
+    public static final DeferredBlock<TowerBaseBlock> TOWER_BASE = block("tower_base", TowerBaseBlock::new, metal().noOcclusion());
     public static final DeferredBlock<TowerPartBlock> MAST =
             block("mast", p -> new TowerPartBlock(p, TowerPartBlock.MAST_SHAPE), metal().noOcclusion());
     public static final DeferredBlock<TowerPartBlock> FM_ANTENNA =
@@ -51,7 +51,7 @@ public final class ModContent {
     public static final DeferredBlock<CableBlock> CABLE =
             block("cable", CableBlock::new, BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL).noOcclusion());
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = block("coal_generator", CoalGeneratorBlock::new,
-            metal().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 13 : 0));
+            metal().noOcclusion().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 13 : 0));
     public static final DeferredBlock<RadioReceiverBlock> RADIO_RECEIVER =
             block("radio_receiver", RadioReceiverBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion());

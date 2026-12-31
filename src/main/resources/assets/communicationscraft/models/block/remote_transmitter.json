@@ -1,0 +1,88 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"dark": "communicationscraft:block/dark_metal",
+		"particle": "communicationscraft:block/casing",
+		"casing": "communicationscraft:block/casing",
+		"front": "communicationscraft:block/remote_transmitter_front",
+		"light": "communicationscraft:block/amber_light",
+		"metal": "communicationscraft:block/antenna_metal"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [3, 0, 3],
+			"to": [13, 1, 13],
+			"faces": {
+				"north": {"uv": [3, 15, 13, 16], "texture": "#dark"},
+				"east": {"uv": [3, 15, 13, 16], "texture": "#dark"},
+				"south": {"uv": [3, 15, 13, 16], "texture": "#dark"},
+				"west": {"uv": [3, 15, 13, 16], "texture": "#dark"},
+				"up": {"uv": [3, 3, 13, 13], "texture": "#dark"},
+				"down": {"uv": [3, 3, 13, 13], "texture": "#dark", "cullface": "down"}
+			}
+		},
+		{
+			"name": "case",
+			"from": [4, 1, 5],
+			"to": [12, 7.5, 11],
+			"faces": {
+				"north": {"uv": [4, 8.5, 12, 15], "texture": "#front"},
+				"east": {"uv": [5, 8.5, 11, 15], "texture": "#casing"},
+				"south": {"uv": [4, 8.5, 12, 15], "texture": "#casing"},
+				"west": {"uv": [5, 8.5, 11, 15], "texture": "#casing"},
+				"up": {"uv": [4, 5, 12, 11], "texture": "#casing"}
+			}
+		},
+		{
+			"name": "lamp",
+			"from": [5, 7.5, 9],
+			"to": [6.5, 8.75, 10.5],
+			"faces": {
+				"north": {"uv": [9.5, 7.25, 11, 8.5], "texture": "#light"},
+				"east": {"uv": [5.5, 7.25, 7, 8.5], "texture": "#light"},
+				"south": {"uv": [5, 7.25, 6.5, 8.5], "texture": "#light"},
+				"west": {"uv": [9, 7.25, 10.5, 8.5], "texture": "#light"},
+				"up": {"uv": [5, 9, 6.5, 10.5], "texture": "#light"}
+			}
+		},
+		{
+			"name": "antenna_socket",
+			"from": [8.5, 7.5, 7],
+			"to": [10.5, 8.5, 9],
+			"faces": {
+				"north": {"uv": [5.5, 7.5, 7.5, 8.5], "texture": "#dark"},
+				"east": {"uv": [7, 7.5, 9, 8.5], "texture": "#dark"},
+				"south": {"uv": [8.5, 7.5, 10.5, 8.5], "texture": "#dark"},
+				"west": {"uv": [7, 7.5, 9, 8.5], "texture": "#dark"},
+				"up": {"uv": [8.5, 7, 10.5, 9], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "antenna",
+			"from": [9.2, 8.5, 7.7],
+			"to": [9.8, 14, 8.3],
+			"faces": {
+				"north": {"uv": [6.2, 2, 6.8, 7.5], "texture": "#metal"},
+				"east": {"uv": [7.7, 2, 8.3, 7.5], "texture": "#metal"},
+				"south": {"uv": [9.2, 2, 9.8, 7.5], "texture": "#metal"},
+				"west": {"uv": [7.7, 2, 8.3, 7.5], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "antenna_tip",
+			"from": [8.95, 13.5, 7.45],
+			"to": [10.05, 14.5, 8.55],
+			"faces": {
+				"north": {"uv": [5.95, 1.5, 7.05, 2.5], "texture": "#dark"},
+				"east": {"uv": [7.45, 1.5, 8.55, 2.5], "texture": "#dark"},
+				"south": {"uv": [8.95, 1.5, 10.05, 2.5], "texture": "#dark"},
+				"west": {"uv": [7.45, 1.5, 8.55, 2.5], "texture": "#dark"},
+				"up": {"uv": [8.95, 7.45, 10.05, 8.55], "texture": "#dark"},
+				"down": {"uv": [8.95, 7.45, 10.05, 8.55], "texture": "#dark"}
+			}
+		}
+	]
+}

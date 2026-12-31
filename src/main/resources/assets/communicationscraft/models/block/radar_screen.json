@@ -1,0 +1,51 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:block/casing",
+		"side": "communicationscraft:block/casing",
+		"front": "communicationscraft:block/radar_screen_front",
+		"dark": "communicationscraft:block/dark_metal",
+		"port": "communicationscraft:block/port"
+	},
+	"elements": [
+		{
+			"name": "panel",
+			"from": [0, 0, 0],
+			"to": [16, 16, 14],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 16], "texture": "#front", "cullface": "north"},
+				"east": {"uv": [2, 0, 16, 16], "texture": "#side", "cullface": "east"},
+				"south": {"uv": [0, 0, 16, 16], "texture": "#dark"},
+				"west": {"uv": [0, 0, 14, 16], "texture": "#side", "cullface": "west"},
+				"up": {"uv": [0, 0, 16, 14], "texture": "#side", "cullface": "up"},
+				"down": {"uv": [0, 2, 16, 16], "texture": "#side", "cullface": "down"}
+			}
+		},
+		{
+			"name": "back",
+			"from": [2, 2, 14],
+			"to": [14, 14, 15],
+			"faces": {
+				"east": {"uv": [1, 2, 2, 14], "texture": "#side"},
+				"south": {"uv": [2, 2, 14, 14], "texture": "#side"},
+				"west": {"uv": [14, 2, 15, 14], "texture": "#side"},
+				"up": {"uv": [2, 14, 14, 15], "texture": "#side"},
+				"down": {"uv": [2, 1, 14, 2], "texture": "#side"}
+			}
+		},
+		{
+			"name": "port",
+			"from": [5, 5, 15],
+			"to": [11, 11, 16],
+			"faces": {
+				"east": {"uv": [0, 5, 1, 11], "texture": "#port"},
+				"south": {"uv": [5, 5, 11, 11], "texture": "#port", "cullface": "south"},
+				"west": {"uv": [15, 5, 16, 11], "texture": "#port"},
+				"up": {"uv": [5, 15, 11, 16], "texture": "#port"},
+				"down": {"uv": [5, 0, 11, 1], "texture": "#port"}
+			}
+		}
+	]
+}

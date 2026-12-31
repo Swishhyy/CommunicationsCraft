@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/alert_sensor",
+  "textures": {
+    "light": "communicationscraft:block/red_light_on"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/speaker",
+  "textures": {
+    "front": "communicationscraft:block/speaker_front_on"
+  }
+}

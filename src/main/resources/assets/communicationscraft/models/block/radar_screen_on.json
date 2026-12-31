@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/radar_screen",
+  "textures": {
+    "front": "communicationscraft:block/radar_screen_front_on"
+  }
+}

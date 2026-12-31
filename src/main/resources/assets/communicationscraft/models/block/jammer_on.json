@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/jammer",
+  "textures": {
+    "light": "communicationscraft:block/red_light_on"
+  }
+}

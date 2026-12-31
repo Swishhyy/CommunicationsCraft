@@ -1,0 +1,114 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:block/casing",
+		"casing": "communicationscraft:block/casing",
+		"front": "communicationscraft:block/module_gps",
+		"dark": "communicationscraft:block/dark_metal",
+		"metal": "communicationscraft:block/antenna_metal"
+	},
+	"elements": [
+		{
+			"name": "housing",
+			"from": [4, 4, 6],
+			"to": [12, 13, 12],
+			"faces": {
+				"north": {"uv": [4, 3, 12, 12], "texture": "#front"},
+				"east": {"uv": [4, 3, 10, 12], "texture": "#casing"},
+				"south": {"uv": [4, 3, 12, 12], "texture": "#casing"},
+				"west": {"uv": [6, 3, 12, 12], "texture": "#casing"},
+				"up": {"uv": [4, 6, 12, 12], "texture": "#casing"},
+				"down": {"uv": [4, 4, 12, 10], "texture": "#casing"}
+			}
+		},
+		{
+			"name": "hood",
+			"from": [3.5, 13, 5.5],
+			"to": [12.5, 13.5, 12.5],
+			"faces": {
+				"north": {"uv": [3.5, 2.5, 12.5, 3], "texture": "#dark"},
+				"east": {"uv": [3.5, 2.5, 10.5, 3], "texture": "#dark"},
+				"south": {"uv": [3.5, 2.5, 12.5, 3], "texture": "#dark"},
+				"west": {"uv": [5.5, 2.5, 12.5, 3], "texture": "#dark"},
+				"up": {"uv": [3.5, 5.5, 12.5, 12.5], "texture": "#dark"},
+				"down": {"uv": [3.5, 3.5, 12.5, 10.5], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "bracket",
+			"from": [7, 5, 12],
+			"to": [9, 6.5, 19],
+			"faces": {
+				"east": {"uv": [0, 0, 7, 1.5], "texture": "#dark"},
+				"south": {"uv": [7, 9.5, 9, 11], "texture": "#dark"},
+				"west": {"uv": [0, 0, 7, 1.5], "texture": "#dark"},
+				"up": {"uv": [0, 0, 2, 7], "texture": "#dark"},
+				"down": {"uv": [0, 0, 2, 7], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "bracket",
+			"from": [7, 10.5, 12],
+			"to": [9, 12, 19],
+			"faces": {
+				"east": {"uv": [0, 0, 7, 1.5], "texture": "#dark"},
+				"south": {"uv": [7, 4, 9, 5.5], "texture": "#dark"},
+				"west": {"uv": [0, 0, 7, 1.5], "texture": "#dark"},
+				"up": {"uv": [0, 0, 2, 7], "texture": "#dark"},
+				"down": {"uv": [0, 0, 2, 7], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "clamp",
+			"from": [6, 4.5, 18],
+			"to": [10, 12.5, 19.5],
+			"faces": {
+				"north": {"uv": [6, 3.5, 10, 11.5], "texture": "#metal"},
+				"east": {"uv": [0, 0, 1.5, 8], "texture": "#metal"},
+				"south": {"uv": [6, 3.5, 10, 11.5], "texture": "#metal"},
+				"west": {"uv": [0, 0, 1.5, 8], "texture": "#metal"},
+				"up": {"uv": [0, 0, 4, 1.5], "texture": "#metal"},
+				"down": {"uv": [0, 0, 4, 1.5], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "mount",
+			"from": [7, 13.5, 8],
+			"to": [9, 14.5, 10],
+			"faces": {
+				"north": {"uv": [7, 1.5, 9, 2.5], "texture": "#dark"},
+				"east": {"uv": [6, 1.5, 8, 2.5], "texture": "#dark"},
+				"south": {"uv": [7, 1.5, 9, 2.5], "texture": "#dark"},
+				"west": {"uv": [8, 1.5, 10, 2.5], "texture": "#dark"},
+				"up": {"uv": [7, 8, 9, 10], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "dome",
+			"from": [5, 14.5, 6],
+			"to": [11, 16, 12],
+			"faces": {
+				"north": {"uv": [5, 0, 11, 1.5], "texture": "#metal"},
+				"east": {"uv": [4, 0, 10, 1.5], "texture": "#metal"},
+				"south": {"uv": [5, 0, 11, 1.5], "texture": "#metal"},
+				"west": {"uv": [6, 0, 12, 1.5], "texture": "#metal"},
+				"up": {"uv": [5, 6, 11, 12], "texture": "#metal", "cullface": "up"},
+				"down": {"uv": [5, 4, 11, 10], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "dome_top",
+			"from": [6, 16, 7],
+			"to": [10, 17, 11],
+			"faces": {
+				"north": {"uv": [0, 0, 4, 1], "texture": "#metal"},
+				"east": {"uv": [0, 0, 4, 1], "texture": "#metal"},
+				"south": {"uv": [0, 0, 4, 1], "texture": "#metal"},
+				"west": {"uv": [0, 0, 4, 1], "texture": "#metal"},
+				"up": {"uv": [6, 7, 10, 11], "texture": "#metal"}
+			}
+		}
+	]
+}

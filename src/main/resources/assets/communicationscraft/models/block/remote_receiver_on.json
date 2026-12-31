@@ -1,0 +1,7 @@
+{
+  "parent": "communicationscraft:block/remote_receiver",
+  "textures": {
+    "front": "communicationscraft:block/remote_receiver_front_on",
+    "light": "communicationscraft:block/red_light_on"
+  }
+}

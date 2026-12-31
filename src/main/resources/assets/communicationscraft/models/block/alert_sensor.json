@@ -1,0 +1,131 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"dark": "communicationscraft:block/dark_metal",
+		"hazard": "communicationscraft:block/hazard",
+		"light": "communicationscraft:block/red_light",
+		"metal": "communicationscraft:block/antenna_metal",
+		"particle": "communicationscraft:block/casing",
+		"casing": "communicationscraft:block/casing"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [4, 0, 4],
+			"to": [12, 1, 12],
+			"faces": {
+				"north": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"east": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"south": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"west": {"uv": [4, 15, 12, 16], "texture": "#dark"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#dark"},
+				"down": {"uv": [4, 4, 12, 12], "texture": "#dark", "cullface": "down"}
+			}
+		},
+		{
+			"name": "body",
+			"from": [5, 1, 5],
+			"to": [11, 5, 11],
+			"faces": {
+				"north": {"uv": [5, 11, 11, 15], "texture": "#casing"},
+				"east": {"uv": [5, 11, 11, 15], "texture": "#casing"},
+				"south": {"uv": [5, 11, 11, 15], "texture": "#casing"},
+				"west": {"uv": [5, 11, 11, 15], "texture": "#casing"}
+			}
+		},
+		{
+			"name": "band",
+			"from": [4.75, 2, 4.75],
+			"to": [11.25, 4, 11.25],
+			"faces": {
+				"north": {"uv": [4.75, 12, 11.25, 14], "texture": "#hazard"},
+				"east": {"uv": [4.75, 12, 11.25, 14], "texture": "#hazard"},
+				"south": {"uv": [4.75, 12, 11.25, 14], "texture": "#hazard"},
+				"west": {"uv": [4.75, 12, 11.25, 14], "texture": "#hazard"}
+			}
+		},
+		{
+			"name": "collar",
+			"from": [4.5, 5, 4.5],
+			"to": [11.5, 6, 11.5],
+			"faces": {
+				"north": {"uv": [4.5, 10, 11.5, 11], "texture": "#dark"},
+				"east": {"uv": [4.5, 10, 11.5, 11], "texture": "#dark"},
+				"south": {"uv": [4.5, 10, 11.5, 11], "texture": "#dark"},
+				"west": {"uv": [4.5, 10, 11.5, 11], "texture": "#dark"},
+				"up": {"uv": [4.5, 4.5, 11.5, 11.5], "texture": "#dark"},
+				"down": {"uv": [4.5, 4.5, 11.5, 11.5], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "beacon",
+			"from": [5.5, 6, 5.5],
+			"to": [10.5, 10.5, 10.5],
+			"faces": {
+				"north": {"uv": [5.5, 5.5, 10.5, 10], "texture": "#light"},
+				"east": {"uv": [5.5, 5.5, 10.5, 10], "texture": "#light"},
+				"south": {"uv": [5.5, 5.5, 10.5, 10], "texture": "#light"},
+				"west": {"uv": [5.5, 5.5, 10.5, 10], "texture": "#light"}
+			}
+		},
+		{
+			"name": "cap",
+			"from": [5, 10.5, 5],
+			"to": [11, 11.5, 11],
+			"faces": {
+				"north": {"uv": [5, 4.5, 11, 5.5], "texture": "#dark"},
+				"east": {"uv": [5, 4.5, 11, 5.5], "texture": "#dark"},
+				"south": {"uv": [5, 4.5, 11, 5.5], "texture": "#dark"},
+				"west": {"uv": [5, 4.5, 11, 5.5], "texture": "#dark"},
+				"up": {"uv": [5, 5, 11, 11], "texture": "#dark"},
+				"down": {"uv": [5, 5, 11, 11], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [4.75, 6, 4.75],
+			"to": [5.25, 10.5, 5.25],
+			"faces": {
+				"north": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"east": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"south": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"west": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [4.75, 6, 10.75],
+			"to": [5.25, 10.5, 11.25],
+			"faces": {
+				"north": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"east": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"south": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"west": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [10.75, 6, 4.75],
+			"to": [11.25, 10.5, 5.25],
+			"faces": {
+				"north": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"east": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"south": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"west": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [10.75, 6, 10.75],
+			"to": [11.25, 10.5, 11.25],
+			"faces": {
+				"north": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"east": {"uv": [4.75, 5.5, 5.25, 10], "texture": "#metal"},
+				"south": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"},
+				"west": {"uv": [10.75, 5.5, 11.25, 10], "texture": "#metal"}
+			}
+		}
+	]
+}

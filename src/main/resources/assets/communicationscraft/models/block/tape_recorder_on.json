@@ -1,0 +1,7 @@
+{
+  "parent": "communicationscraft:block/tape_recorder",
+  "textures": {
+    "top": "communicationscraft:block/recorder_top_on",
+    "red": "communicationscraft:block/red_light_on"
+  }
+}

@@ -1,0 +1,91 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+      - name: Build and unit tests
+        run: ./gradlew build --console=plain
+      - uses: actions/upload-artifact@v5
+        with:
+          name: communicationscraft
+          path: build/libs/*.jar
+
+  gametest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: standalone
+            args: ''
+          - name: with Simple Voice Chat
+            args: '-Pvoicechat'
+    name: gametest (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+      - name: Run game tests on a server
+        shell: bash
+        run: |
+          ./gradlew runGameTestServer ${{ matrix.args }} --console=plain 2>&1 | tee gametest.log
+          # A run that found no tests must not count as a pass.
+          grep -E "All [1-9][0-9]* required tests passed" gametest.log
+
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALSOFT_DRIVERS: 'null'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+      - name: Install a virtual display
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Build a tower in a real client
+        shell: bash
+        run: |
+          mkdir -p run-smoke/config/communicationscraft/music
+          printf 'onboardAccessibility:false\nrenderDistance:6\nguiScale:2\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_music:0.0\n' > run-smoke/options.txt
+          for i in $(seq 20); do cat src/test/resources/audio/tone.mp3; done > "run-smoke/config/communicationscraft/music/Test Tone.mp3"
+          timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClientSmoke --console=plain 2>&1 | tee smoke.log
+          grep "Client smoke test passed" smoke.log
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots
+          path: run-smoke/screenshots

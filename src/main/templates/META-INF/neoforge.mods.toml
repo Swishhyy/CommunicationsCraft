@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://github.com/Swishhyy/CommunicationsCraft/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Swishhyy"
+credits="MP3 decoding by JLayer (LGPL 2.1), included unmodified."
+description='''
+Build radio towers, run your own FM stations and talk over walkie-talkies.
+'''
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="${neo_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="voicechat"
+type="optional"
+versionRange="[1.21.1-2.5.0,)"
+ordering="AFTER"
+side="BOTH"

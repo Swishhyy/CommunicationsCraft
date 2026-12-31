@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "communicationscraft:item/walkie_talkie"
+  }
+}

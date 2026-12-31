@@ -42,6 +42,8 @@ jobs:
             args: ''
           - name: with Simple Voice Chat
             args: '-Pvoicechat'
+          - name: with AE2 and CC Tweaked
+            args: '-Pcompat'
     name: gametest (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v5

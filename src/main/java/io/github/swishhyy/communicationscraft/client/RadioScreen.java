@@ -3,33 +3,24 @@ package io.github.swishhyy.communicationscraft.client;
 import io.github.swishhyy.communicationscraft.radio.Frequency;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 /** Panel with a tuning row. Settings are sent once the player stops changing them. */
-abstract class RadioScreen extends Screen {
+abstract class RadioScreen extends PanelScreen {
     static final int WIDTH = 220;
-    static final int TEXT = 0xFFE8E8E8;
-    static final int LABEL = 0xFF9AA4AD;
-    static final int GOOD = 0xFF6FE07A;
-    static final int BAD = 0xFFFF6B5E;
-    static final int WARN = 0xFFFFC14D;
     private static final int SEND_DELAY = 5;
 
     final BlockPos pos;
-    private final int panelHeight;
-    int left;
-    int top;
     IntSlider frequency;
+    private int tuned = -1;
     private Object sent;
     private Object last;
     private int unchangedTicks;
 
     RadioScreen(Component title, BlockPos pos, int panelHeight) {
-        super(title);
+        super(title, WIDTH, panelHeight);
         this.pos = pos;
-        this.panelHeight = panelHeight;
     }
 
     /** The current settings, comparable with equals. */
@@ -39,19 +30,20 @@ abstract class RadioScreen extends Screen {
 
     abstract boolean stillThere();
 
-    @Override
-    protected void init() {
-        left = (width - WIDTH) / 2;
-        top = (height - panelHeight) / 2;
-    }
-
     void addTuningRow(int y, int current) {
-        frequency = addRenderableWidget(new IntSlider(left + 34, y, WIDTH - 68, Frequency.MIN, Frequency.MAX,
-                frequency == null ? current : frequency.get(), f -> Component.literal(Frequency.format(f))));
+        int value = frequency != null ? frequency.get() : tuned >= 0 ? tuned : current;
+        boolean am = Frequency.isAm(value);
+        frequency = addRenderableWidget(new IntSlider(left + 34, y, WIDTH - 68, Frequency.min(am), Frequency.max(am), value, f -> Component.literal(Frequency.format(f))));
         addRenderableWidget(Button.builder(Component.literal("-"), b -> frequency.set(frequency.get() - 1))
                 .bounds(left + 10, y, 20, 20).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> frequency.set(frequency.get() + 1))
                 .bounds(left + WIDTH - 30, y, 20, 20).build());
+    }
+
+    void switchBand() {
+        tuned = Frequency.inBand(frequency.get(), !Frequency.isAm(frequency.get()));
+        frequency = null;
+        rebuildWidgets();
     }
 
     @Override
@@ -78,20 +70,6 @@ abstract class RadioScreen extends Screen {
     public void onClose() {
         flush();
         super.onClose();
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(left, top, left + WIDTH, top + panelHeight, 0xF01B1F24);
-        graphics.fill(left, top, left + WIDTH, top + 18, 0xFF2C343C);
-        graphics.renderOutline(left, top, WIDTH, panelHeight, 0xFF56626D);
-        graphics.drawString(font, title, left + 8, top + 5, TEXT);
     }
 
     void row(GuiGraphics graphics, int y, String key, Component value, int color) {

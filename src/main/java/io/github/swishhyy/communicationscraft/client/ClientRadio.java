@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 import io.github.swishhyy.communicationscraft.CommunicationsCraft;
 import io.github.swishhyy.communicationscraft.Config;
-import io.github.swishhyy.communicationscraft.block.RadioReceiverBlockEntity;
+import io.github.swishhyy.communicationscraft.block.RadioOutputBlockEntity;
 import io.github.swishhyy.communicationscraft.network.ReceiverState;
 import io.github.swishhyy.communicationscraft.network.TrackChunk;
 import io.github.swishhyy.communicationscraft.network.TrackRequest;
@@ -32,6 +32,8 @@ public final class ClientRadio {
     private static final long TRACK_TAIL_MS = 2000;
     /** Weaker signals get static mixed in. */
     private static final float CLEAR_SIGNAL = 0.25F;
+    private static final float AM_NOISE = 0.15F;
+    private static final long IN_EAR_TIMEOUT_MS = 20_000;
     private static final String STATIC = "static";
 
     private static final class Receiver {
@@ -56,6 +58,10 @@ public final class ClientRadio {
     private static final TrackCache CACHE = new TrackCache(
             Minecraft.getInstance().gameDirectory.toPath().resolve("communicationscraft-cache"),
             hash -> PacketDistributor.sendToServer(new TrackRequest(hash)));
+
+    private static Track inEar;
+    private static long inEarSince;
+    private static RadioSound inEarSound;
 
     private ClientRadio() {}
 
@@ -83,7 +89,7 @@ public final class ClientRadio {
         fetch(slot.next());
         long startedAt = CLOCK.now() - slot.positionMs();
         LongSupplier position = () -> CLOCK.now() - startedAt;
-        float noise = Math.max(0, 1 - receiver.state.signal() / CLEAR_SIGNAL) * 0.5F;
+        float noise = Math.max(receiver.state.am() ? AM_NOISE : 0, (1 - receiver.state.signal() / CLEAR_SIGNAL) * 0.5F);
         play(receiver, track.hash(), startedAt, track.durationMs() - slot.positionMs(), () -> {
             CACHE.touch(file.get(), System.currentTimeMillis());
             return new RadioStream(PcmSource.open(track.format(), file.get()), position, noise);
@@ -129,16 +135,39 @@ public final class ClientRadio {
         receiver.playing = what;
         receiver.startedAt = startedAt;
         BlockPos pos = receiver.state.pos();
-        receiver.sound = new RadioSound(pos, () -> {
-            try {
-                return opener.open();
-            } catch (IOException e) {
-                CommunicationsCraft.LOGGER.warn("Could not play {}", what, e);
-                UNPLAYABLE.add(what);
-                return new EmptyStream();
-            }
-        }, () -> receiver(pos).map(r -> r.volume() / 100.0).orElse(0.0));
+        receiver.sound = new RadioSound(pos, receiver(pos).map(RadioOutputBlockEntity::hearingRange).orElse(1), () -> openOrSilence(what, opener), () -> receiver(pos).map(r -> r.volume() / 100.0).orElse(0.0));
         Minecraft.getInstance().getSoundManager().play(receiver.sound);
+    }
+
+    private static AudioStream openOrSilence(String what, StreamOpener opener) {
+        try {
+            return opener.open();
+        } catch (IOException e) {
+            CommunicationsCraft.LOGGER.warn("Could not play {}", what, e);
+            UNPLAYABLE.add(what);
+            return new EmptyStream();
+        }
+    }
+
+    /** Plays a voicemail for this player only, as soon as it is downloaded. */
+    static void playInEar(Track track) {
+        inEar = track;
+        inEarSince = CLOCK.now();
+    }
+
+    private static void tickInEar() {
+        if (inEar == null) return;
+        Track track = inEar;
+        Optional<Path> file = fetch(track);
+        if (file.isEmpty()) {
+            if (CLOCK.now() - inEarSince > IN_EAR_TIMEOUT_MS) inEar = null;
+            return;
+        }
+        inEar = null;
+        if (inEarSound != null) inEarSound.end();
+        inEarSound = new RadioSound(null, 1, () -> openOrSilence(track.hash(),
+                () -> new RadioStream(PcmSource.open(track.format(), file.get()), () -> 0, 0)), () -> 1);
+        Minecraft.getInstance().getSoundManager().play(inEarSound);
     }
 
     public static void onChunk(TrackChunk chunk) {
@@ -147,6 +176,7 @@ public final class ClientRadio {
 
     static void tick() {
         CLOCK.advance(System.nanoTime() / 1_000_000, Minecraft.getInstance().isPaused());
+        tickInEar();
         RECEIVERS.entrySet().removeIf(entry -> {
             boolean gone = receiver(entry.getKey()).isEmpty() || CLOCK.now() - entry.getValue().updated > STATE_TIMEOUT_MS;
             if (gone) entry.getValue().silence();
@@ -157,6 +187,9 @@ public final class ClientRadio {
     static void reset() {
         RECEIVERS.values().forEach(Receiver::silence);
         RECEIVERS.clear();
+        inEar = null;
+        if (inEarSound != null) inEarSound.end();
+        inEarSound = null;
         CACHE.cancel();
     }
 
@@ -172,9 +205,9 @@ public final class ClientRadio {
                 && Minecraft.getInstance().getSoundManager().isActive(r.sound);
     }
 
-    private static Optional<RadioReceiverBlockEntity> receiver(BlockPos pos) {
+    private static Optional<RadioOutputBlockEntity> receiver(BlockPos pos) {
         Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof RadioReceiverBlockEntity r && r.isOn()
+        return minecraft.level != null && minecraft.level.getBlockEntity(pos) instanceof RadioOutputBlockEntity r && r.isOn()
                 ? Optional.of(r) : Optional.empty();
     }
 }

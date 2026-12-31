@@ -1,0 +1,12 @@
+{
+  "values": [
+    "communicationscraft:microphone",
+    "communicationscraft:speaker",
+    "communicationscraft:radio_receiver",
+    "communicationscraft:radar_screen",
+    {
+      "id": "ae2:wireless_access_point",
+      "required": false
+    }
+  ]
+}

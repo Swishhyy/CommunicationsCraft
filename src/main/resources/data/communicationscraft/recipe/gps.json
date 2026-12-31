@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  C",
+    "YGY",
+    "IOI"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "Y": {
+      "tag": "c:dyes/yellow"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "O": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "id": "communicationscraft:gps",
+    "count": 1
+  }
+}

@@ -1,23 +1,33 @@
 package io.github.swishhyy.communicationscraft.block;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import io.github.swishhyy.communicationscraft.ChunkLoading;
 import io.github.swishhyy.communicationscraft.Config;
 import io.github.swishhyy.communicationscraft.ModContent;
-import io.github.swishhyy.communicationscraft.radio.BootSequence;
 import io.github.swishhyy.communicationscraft.radio.BootSequence.Phase;
+import io.github.swishhyy.communicationscraft.radio.BootSequence;
 import io.github.swishhyy.communicationscraft.radio.Frequency;
+import io.github.swishhyy.communicationscraft.radio.TowerModule;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -25,6 +35,8 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class TowerBaseBlockEntity extends SyncedBlockEntity {
     public static final int MAX_NAME = 32;
+    public static final int MAX_AD_EVERY = 10;
+    private static final int MAX_TAPES = 8;
 
     public enum Status {
         LOW_POWER, MAST_BROKEN, NO_MAST, NO_ANTENNA, BOOTING, ON_AIR;
@@ -44,7 +56,14 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
     private UUID owner = Util.NIL_UUID;
     private int height;
     private boolean antenna;
+    /** The antenna is an AM antenna. */
+    private boolean am;
     private int range;
+    private final Map<TowerModule, Integer> modules = new EnumMap<>(TowerModule.class);
+    private final List<ItemStack> tapes = new ArrayList<>();
+    private int adEvery = 3;
+    /** Set on the base of an abandoned tower until someone starts or breaks it. */
+    private long abandonedId;
     private int capacity = Config.TOWER_BUFFER.get();
     /** Tallest intact mast since the antenna last sat on it, used to tell a broken mast from a short one. */
     private int builtHeight;
@@ -81,23 +100,35 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
     private void scanMast() {
         BlockPos.MutableBlockPos pos = worldPosition.mutable().move(0, 1, 0);
         height = 0;
+        modules.clear();
         while (level.getBlockState(pos).is(ModContent.MAST)) {
             height++;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                // Going up, so the highest module of each type counts.
+                ModuleBlock.mounted(level, pos, side).ifPresent(module -> modules.put(module,
+                        Config.radius(module == TowerModule.AE2 ? Config.AE2_RANGE : Config.MODULE_RANGE, height)));
+            }
             pos.move(0, 1, 0);
         }
-        antenna = height > 0 && level.getBlockState(pos).is(ModContent.FM_ANTENNA);
+        boolean hasAm = level.getBlockState(pos).is(ModContent.AM_ANTENNA);
+        antenna = height > 0 && (hasAm || level.getBlockState(pos).is(ModContent.FM_ANTENNA));
+        if (antenna) {
+            am = hasAm;
+            frequency = Frequency.inBand(frequency, am);
+        }
         if (antenna || height > builtHeight) builtHeight = height;
-        range = antenna ? Config.fmRange().radius(height) : 0;
+        range = antenna ? Config.radius(am ? Config.AM_RANGE : Config.FM_RANGE, height) : 0;
     }
 
     /** @return whether the phase changed */
     private boolean tickPower() {
-        int usage = Config.TOWER_USAGE.get();
+        int usage = Config.TOWER_USAGE.get() + modules.size() * Config.MODULE_USAGE.get();
         int stored = energy.getEnergyStored();
         if (phase == Phase.OFF) {
             // Wait for ten seconds of energy, or a weak supply would restart the lights over and over.
             if (stored < Math.min(usage * 200L, energy.getMaxEnergyStored() / 2)) return false;
             setPhase(Phase.BOOTING, SoundEvents.BEACON_POWER_SELECT);
+            silenceAbandoned();
             return true;
         }
         if (stored < usage) {
@@ -142,7 +173,8 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
 
     private void publish() {
         TowerNetwork.get((ServerLevel) level).put(
-                new TowerNetwork.Station(worldPosition, displayName(), frequency, range(), onAir(), owner, keptLoaded));
+                new TowerNetwork.Station(worldPosition, displayName(), frequency, range(), onAir(), owner, keptLoaded,
+                Map.copyOf(modules), tapes.stream().map(tape -> tape.get(ModContent.TRACK.get())).toList(), adEvery));
     }
 
     void structureChanged() {
@@ -153,12 +185,58 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
         if (!(level instanceof ServerLevel server)) return;
         if (keptLoaded) forceChunk(false);
         TowerNetwork.get(server).remove(worldPosition);
+        silenceAbandoned();
+        for (ItemStack tape : tapes) {
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), tape);
+        }
+    }
+
+    public void setAbandoned(long id) {
+        abandonedId = id;
+        setChanged();
+    }
+
+    /** The old broadcast ends when someone takes the tower over or breaks it. */
+    private void silenceAbandoned() {
+        if (abandonedId == 0) return;
+        TowerNetwork.get((ServerLevel) level).silence(abandonedId);
+        abandonedId = 0;
+    }
+
+    /** @return false if there is no room */
+    public boolean insertTape(ItemStack tape) {
+        if (tapes.size() >= MAX_TAPES) return false;
+        tapes.add(tape.copyWithCount(1));
+        publish();
+        sync();
+        return true;
+    }
+
+    ItemStack removeTape() {
+        ItemStack tape = tapes.removeLast();
+        publish();
+        sync();
+        return tape;
+    }
+
+    public List<ItemStack> tapes() {
+        return tapes;
+    }
+
+    /** Songs between two ads, 0 for no ads. */
+    public int adEvery() {
+        return adEvery;
     }
 
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
         if (level instanceof ServerLevel server) TowerNetwork.get(server).setOffAir(worldPosition);
+    }
+
+    /** A tower that nobody placed, such as an abandoned one, belongs to whoever sets it up. */
+    public void claim(UUID player) {
+        if (owner.equals(Util.NIL_UUID)) setOwner(player);
     }
 
     /** Whose chunk loading limit this tower counts towards. */
@@ -168,9 +246,10 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
     }
 
     /** Applies the settings from the status screen. */
-    public void configure(String name, int frequency) {
+    public void configure(String name, int frequency, int adEvery) {
         this.name = name.strip();
-        this.frequency = Frequency.clamp(frequency);
+        this.frequency = Frequency.inBand(frequency, am);
+        this.adEvery = Math.clamp(adEvery, 0, MAX_AD_EVERY);
         publish();
         sync();
     }
@@ -188,7 +267,7 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
     }
 
     public String displayName() {
-        return name.isEmpty() ? "FM " + Frequency.format(frequency) : name;
+        return name.isEmpty() ? (am ? "AM " : "FM ") + Frequency.format(frequency) : name;
     }
 
     public int frequency() {
@@ -197,6 +276,14 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
 
     public int height() {
         return height;
+    }
+
+    public boolean isAm() {
+        return am;
+    }
+
+    public Map<TowerModule, Integer> modules() {
+        return modules;
     }
 
     public boolean hasAntenna() {
@@ -259,6 +346,15 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
         tag.putString("phase", phase.name());
         tag.putLong("phase_start", phaseStart);
         tag.putBoolean("kept_loaded", keptLoaded);
+        tag.putBoolean("am", am);
+        tag.putInt("ad_every", adEvery);
+        tag.putLong("abandoned", abandonedId);
+        CompoundTag moduleTag = new CompoundTag();
+        modules.forEach((module, radius) -> moduleTag.putInt(module.name(), radius));
+        tag.put("modules", moduleTag);
+        ListTag tapeTag = new ListTag();
+        for (ItemStack tape : tapes) tapeTag.add(tape.save(registries));
+        tag.put("tapes", tapeTag);
     }
 
     @Override
@@ -282,5 +378,17 @@ public final class TowerBaseBlockEntity extends SyncedBlockEntity {
         };
         phaseStart = tag.getLong("phase_start");
         keptLoaded = tag.getBoolean("kept_loaded");
+        am = tag.getBoolean("am");
+        // Towers from before tapes existed have no entry.
+        if (tag.contains("ad_every")) adEvery = tag.getInt("ad_every");
+        abandonedId = tag.getLong("abandoned");
+        modules.clear();
+        for (TowerModule module : TowerModule.values()) {
+            if (tag.getCompound("modules").contains(module.name())) modules.put(module, tag.getCompound("modules").getInt(module.name()));
+        }
+        tapes.clear();
+        for (Tag tape : tag.getList("tapes", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(registries, tape).filter(stack -> stack.has(ModContent.TRACK.get())).ifPresent(tapes::add);
+        }
     }
 }

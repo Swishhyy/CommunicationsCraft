@@ -4,7 +4,10 @@ import io.github.swishhyy.communicationscraft.ModContent;
 import io.github.swishhyy.communicationscraft.client.ClientHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,8 +50,29 @@ public final class TowerBaseBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.has(ModContent.TRACK.get()) || !(level.getBlockEntity(pos) instanceof TowerBaseBlockEntity base)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide) {
+            boolean added = base.insertTape(stack);
+            if (added) stack.consume(1, player);
+            player.displayClientMessage(Component.translatable(
+                    "communicationscraft.tapes." + (added ? "added" : "full"), base.tapes().size()), true);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Sneaking takes the last tape out again. */
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide) ClientHooks.openTowerScreen(pos);
+        if (player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof TowerBaseBlockEntity base
+                && !base.tapes().isEmpty()) {
+            if (!level.isClientSide) player.getInventory().placeItemBackInInventory(base.removeTape());
+        } else if (level.isClientSide) {
+            ClientHooks.openTowerScreen(pos);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

@@ -1,7 +1,7 @@
 package io.github.swishhyy.communicationscraft.client;
 
-import io.github.swishhyy.communicationscraft.block.CoalGeneratorMenu;
 import io.github.swishhyy.communicationscraft.CommunicationsCraft;
+import io.github.swishhyy.communicationscraft.block.CoalGeneratorMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;

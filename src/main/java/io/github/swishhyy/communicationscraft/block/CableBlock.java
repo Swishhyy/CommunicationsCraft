@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** Carries energy and audio between the base, generators and microphones. */
+/** Carries energy and audio between the base, generators, microphones, speakers and screens. */
 public final class CableBlock extends PipeBlock {
     private static final MapCodec<CableBlock> CODEC = simpleCodec(CableBlock::new);
 

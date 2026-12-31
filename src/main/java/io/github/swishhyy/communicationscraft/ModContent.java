@@ -7,11 +7,20 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import io.github.swishhyy.communicationscraft.block.*;
+import io.github.swishhyy.communicationscraft.client.ClientHooks;
+import io.github.swishhyy.communicationscraft.compat.computercraft.ComputerCraftCompat;
+import io.github.swishhyy.communicationscraft.item.CodeItem;
+import io.github.swishhyy.communicationscraft.item.ScreenItem;
+import io.github.swishhyy.communicationscraft.item.TapeItem;
 import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
+import io.github.swishhyy.communicationscraft.radio.TowerModule;
+import io.github.swishhyy.communicationscraft.radio.Track;
+import io.github.swishhyy.communicationscraft.world.AbandonedTowerFeature;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
@@ -23,8 +32,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -40,6 +52,7 @@ public final class ModContent {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, CommunicationsCraft.ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CommunicationsCraft.ID);
+    private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, CommunicationsCraft.ID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, CommunicationsCraft.ID);
 
@@ -48,15 +61,38 @@ public final class ModContent {
             block("mast", p -> new TowerPartBlock(p, TowerPartBlock.MAST_SHAPE), metal().noOcclusion());
     public static final DeferredBlock<TowerPartBlock> FM_ANTENNA =
             block("fm_antenna", p -> new TowerPartBlock(p, TowerPartBlock.ANTENNA_SHAPE), metal().noOcclusion());
+    public static final DeferredBlock<TowerPartBlock> AM_ANTENNA =
+            block("am_antenna", p -> new TowerPartBlock(p, TowerPartBlock.ANTENNA_SHAPE), metal().noOcclusion());
+    public static final Map<TowerModule, DeferredBlock<ModuleBlock>> MODULES = new EnumMap<>(TowerModule.class);
+
+    static {
+        for (TowerModule module : TowerModule.values()) {
+            MODULES.put(module, block(module.id() + "_module", p -> new ModuleBlock(p, module), metal().noOcclusion()));
+        }
+    }
+
     public static final DeferredBlock<CableBlock> CABLE =
             block("cable", CableBlock::new, BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOL).noOcclusion());
     public static final DeferredBlock<CoalGeneratorBlock> COAL_GENERATOR = block("coal_generator", CoalGeneratorBlock::new,
             metal().noOcclusion().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 13 : 0));
-    public static final DeferredBlock<RadioReceiverBlock> RADIO_RECEIVER =
-            block("radio_receiver", RadioReceiverBlock::new, BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion());
-    public static final DeferredBlock<MicrophoneBlock> MICROPHONE = block("microphone", MicrophoneBlock::new,
-            metal().noOcclusion().lightLevel(s -> s.getValue(BlockStateProperties.LIT) ? 5 : 0));
+    public static final DeferredBlock<DeviceBlock> RADIO_RECEIVER = device("radio_receiver", wood(),
+            Block.box(1, 0, 4, 15, 10, 12), true, () -> ModContent.RADIO_RECEIVER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> SPEAKER = device("speaker", wood(),
+            Block.box(2, 0, 3, 14, 16, 14), true, () -> ModContent.SPEAKER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> MICROPHONE = device("microphone", glowing(5),
+            Block.box(4, 0, 4, 12, 14, 12), false, () -> ModContent.MICROPHONE_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> TAPE_RECORDER = device("tape_recorder", metal(),
+            Block.box(1, 0, 3, 15, 7, 13), false, () -> ModContent.TAPE_RECORDER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> REMOTE_TRANSMITTER = device("remote_transmitter", glowing(5),
+            Block.box(3, 0, 3, 13, 14, 13), false, () -> ModContent.REMOTE_TRANSMITTER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> REMOTE_RECEIVER = device("remote_receiver", glowing(5),
+            Block.box(3, 0, 3, 13, 14, 13), false, () -> ModContent.REMOTE_RECEIVER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> ALERT_SENSOR = device("alert_sensor", glowing(7),
+            Block.box(4, 0, 4, 12, 12, 12), false, () -> ModContent.ALERT_SENSOR_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> JAMMER = device("jammer", glowing(7),
+            Block.box(1, 0, 1, 15, 16, 15), false, () -> ModContent.JAMMER_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> RADAR_SCREEN = device("radar_screen", glowing(7),
+            Block.box(0, 0, 0, 16, 16, 16), false, () -> ModContent.RADAR_SCREEN_ENTITY.get());
     public static final Map<DyeColor, DeferredBlock<Block>> FRAMING = new EnumMap<>(DyeColor.class);
 
     static {
@@ -67,6 +103,16 @@ public final class ModContent {
 
     public static final DeferredItem<WalkieTalkieItem> WALKIE_TALKIE =
             ITEMS.registerItem("walkie_talkie", WalkieTalkieItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TapeItem> TAPE = ITEMS.registerItem("tape", TapeItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<CodeItem> REMOTE = ITEMS.registerItem("remote", CodeItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<CodeItem> PAGER = ITEMS.registerItem("pager", CodeItem::new, new Item.Properties().stacksTo(1));
+    // Keep these as lambdas: a method reference would load client classes on a dedicated server.
+    public static final DeferredItem<ScreenItem> GPS = ITEMS.registerItem("gps",
+            p -> new ScreenItem(p, () -> ClientHooks.openMap(false)), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<ScreenItem> HANDHELD_RADAR = ITEMS.registerItem("handheld_radar",
+            p -> new ScreenItem(p, () -> ClientHooks.openMap(true)), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<ScreenItem> PHONE = ITEMS.registerItem("phone",
+            p -> new ScreenItem(p, () -> ClientHooks.openPhone()), new Item.Properties().stacksTo(1));
 
     public static final Supplier<BlockEntityType<TowerBaseBlockEntity>> TOWER_BASE_ENTITY =
             blockEntity("tower_base", TowerBaseBlockEntity::new, TOWER_BASE);
@@ -76,6 +122,20 @@ public final class ModContent {
             blockEntity("radio_receiver", RadioReceiverBlockEntity::new, RADIO_RECEIVER);
     public static final Supplier<BlockEntityType<MicrophoneBlockEntity>> MICROPHONE_ENTITY =
             blockEntity("microphone", MicrophoneBlockEntity::new, MICROPHONE);
+    public static final Supplier<BlockEntityType<SpeakerBlockEntity>> SPEAKER_ENTITY =
+            blockEntity("speaker", SpeakerBlockEntity::new, SPEAKER);
+    public static final Supplier<BlockEntityType<TapeRecorderBlockEntity>> TAPE_RECORDER_ENTITY =
+            blockEntity("tape_recorder", TapeRecorderBlockEntity::new, TAPE_RECORDER);
+    public static final Supplier<BlockEntityType<RemoteTransmitterBlockEntity>> REMOTE_TRANSMITTER_ENTITY =
+            blockEntity("remote_transmitter", RemoteTransmitterBlockEntity::new, REMOTE_TRANSMITTER);
+    public static final Supplier<BlockEntityType<RemoteReceiverBlockEntity>> REMOTE_RECEIVER_ENTITY =
+            blockEntity("remote_receiver", RemoteReceiverBlockEntity::new, REMOTE_RECEIVER);
+    public static final Supplier<BlockEntityType<AlertSensorBlockEntity>> ALERT_SENSOR_ENTITY =
+            blockEntity("alert_sensor", AlertSensorBlockEntity::new, ALERT_SENSOR);
+    public static final Supplier<BlockEntityType<JammerBlockEntity>> JAMMER_ENTITY =
+            blockEntity("jammer", JammerBlockEntity::new, JAMMER);
+    public static final Supplier<BlockEntityType<RadarScreenBlockEntity>> RADAR_SCREEN_ENTITY =
+            blockEntity("radar_screen", RadarScreenBlockEntity::new, RADAR_SCREEN);
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR_MENU =
             MENUS.register("coal_generator", () -> new MenuType<>(CoalGeneratorMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -84,6 +144,23 @@ public final class ModContent {
             b -> b.persistent(Codec.intRange(1, WalkieTalkieItem.CHANNELS)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Supplier<DataComponentType<Boolean>> TRANSMITTING = COMPONENTS.registerComponentType("transmitting",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** The recording on a tape. */
+    public static final Supplier<DataComponentType<Track>> TRACK = COMPONENTS.registerComponentType("track",
+            b -> b.persistent(Track.CODEC).networkSynchronized(Track.STREAM_CODEC));
+    /** What a remote or pager works with. */
+    public static final Supplier<DataComponentType<String>> CODE = COMPONENTS.registerComponentType("code",
+            b -> b.persistent(Codec.string(0, CodedBlockEntity.MAX_CODE))
+                    .networkSynchronized(ByteBufCodecs.stringUtf8(CodedBlockEntity.MAX_CODE)));
+    /** Phone number. */
+    public static final Supplier<DataComponentType<String>> NUMBER = COMPONENTS.registerComponentType("number",
+            b -> b.persistent(Codec.string(1, 16)).networkSynchronized(ByteBufCodecs.stringUtf8(16)));
+
+    /** Blocks without energy that cables should still reach for. */
+    public static final TagKey<Block> CABLE_CONNECTS = TagKey.create(Registries.BLOCK, CommunicationsCraft.id("cable_connects"));
+
+    static {
+        FEATURES.register("abandoned_tower", AbandonedTowerFeature::new);
+    }
 
     static {
         TABS.register("main", () -> CreativeModeTab.builder()
@@ -102,20 +179,36 @@ public final class ModContent {
         MENUS.register(modBus);
         TABS.register(modBus);
         COMPONENTS.register(modBus);
+        FEATURES.register(modBus);
         modBus.addListener(ModContent::registerCapabilities);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, TOWER_BASE_ENTITY.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, COAL_GENERATOR_ENTITY.get(), (be, side) -> be.energy());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, JAMMER_ENTITY.get(), (be, side) -> be.energy());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COAL_GENERATOR_ENTITY.get(), (be, side) -> be.fuel());
         event.registerBlock(Capabilities.EnergyStorage.BLOCK,
                 (level, pos, state, be, side) -> new CableNetwork.Input(level, pos, side), CABLE.get());
+        if (ModList.get().isLoaded("computercraft")) ComputerCraftCompat.register(event);
     }
 
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F)
                 .sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD);
+    }
+
+    private static BlockBehaviour.Properties glowing(int light) {
+        return metal().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? light : 0);
+    }
+
+    private static DeferredBlock<DeviceBlock> device(String name, BlockBehaviour.Properties properties, VoxelShape north,
+                                                     boolean lit, Supplier<? extends BlockEntityType<? extends DeviceBlockEntity>> type) {
+        return block(name, p -> new DeviceBlock(p, north, lit, type), properties.noOcclusion());
     }
 
     private static <T extends Block> DeferredBlock<T> block(

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "communicationscraft:tape"
+    }
+  ],
+  "result": {
+    "id": "communicationscraft:tape",
+    "count": 1
+  }
+}

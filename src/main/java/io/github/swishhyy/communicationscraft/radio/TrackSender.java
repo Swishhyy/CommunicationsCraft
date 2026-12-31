@@ -2,8 +2,6 @@ package io.github.swishhyy.communicationscraft.radio;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -25,13 +23,13 @@ public final class TrackSender {
     private TrackSender() {}
 
     public static void start(ServerPlayer player, String hash) {
-        Optional<Path> file = MusicLibrary.file(hash);
-        if (file.isEmpty()) return;
-        cancel(player.getUUID());
         try {
-            TRANSFERS.put(player.getUUID(), new Transfer(hash, Files.newInputStream(file.get())));
+            Optional<InputStream> in = MusicLibrary.open(player.server, hash);
+            if (in.isEmpty()) return;
+            cancel(player.getUUID());
+            TRANSFERS.put(player.getUUID(), new Transfer(hash, in.get()));
         } catch (IOException e) {
-            CommunicationsCraft.LOGGER.warn("Could not open music file {}", file.get(), e);
+            CommunicationsCraft.LOGGER.warn("Could not open music file {}", hash, e);
         }
     }
 

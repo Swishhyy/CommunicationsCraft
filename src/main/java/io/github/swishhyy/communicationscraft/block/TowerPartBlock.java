@@ -38,7 +38,7 @@ public final class TowerPartBlock extends Block {
         if (!newState.is(this)) notifyBase(level, pos);
     }
 
-    private static void notifyBase(Level level, BlockPos pos) {
+    static void notifyBase(Level level, BlockPos pos) {
         if (level.isClientSide) return;
         BlockPos.MutableBlockPos below = pos.mutable().move(0, -1, 0);
         while (level.getBlockState(below).is(ModContent.MAST)) below.move(0, -1, 0);

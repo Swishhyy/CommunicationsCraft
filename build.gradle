@@ -69,7 +69,32 @@ neoForge {
     }
 }
 
+// JourneyMap ships its API as a jar inside its own jar.
+configurations { journeymap }
+def journeymapApi = tasks.register('journeymapApi', Sync) {
+    from({ zipTree(configurations.journeymap.singleFile) }) { include 'META-INF/jarjar/journeymap-api-neoforge-*.jar' }
+    eachFile { path = 'journeymap-api.jar' }
+    includeEmptyDirs = false
+    into layout.buildDirectory.dir('journeymapApi')
+}
+
 dependencies {
+    journeymap("maven.modrinth:journeymap:${journeymap_version}") { transitive = false }
+    compileOnly files(layout.buildDirectory.file('journeymapApi/journeymap-api.jar')) { builtBy journeymapApi }
+    compileOnly("maven.modrinth:cc-tweaked:${cc_tweaked_version}") { transitive = false }
+    compileOnly("maven.modrinth:xaeros-minimap:${xaeros_minimap_version}") { transitive = false }
+    gametestCompileOnly("maven.modrinth:cc-tweaked:${cc_tweaked_version}") { transitive = false }
+    // Run with -Pcompat to test next to the real mods.
+    if (project.hasProperty('compat')) {
+        runtimeOnly "maven.modrinth:ae2:${ae2_version}"
+        runtimeOnly "maven.modrinth:guideme:${guideme_version}"
+        runtimeOnly "maven.modrinth:cc-tweaked:${cc_tweaked_version}"
+    }
+    if (project.hasProperty('maps')) {
+        runtimeOnly "maven.modrinth:journeymap:${journeymap_version}"
+        runtimeOnly "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    }
+
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     gametestCompileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     // Run with -Pvoicechat to test next to the real mod.

@@ -20,6 +20,19 @@
     "communicationscraft:brown_metal_framing",
     "communicationscraft:green_metal_framing",
     "communicationscraft:red_metal_framing",
-    "communicationscraft:black_metal_framing"
+    "communicationscraft:black_metal_framing",
+    "communicationscraft:am_antenna",
+    "communicationscraft:tape_recorder",
+    "communicationscraft:remote_transmitter",
+    "communicationscraft:remote_receiver",
+    "communicationscraft:alert_sensor",
+    "communicationscraft:jammer",
+    "communicationscraft:radar_screen",
+    "communicationscraft:remote_module",
+    "communicationscraft:alert_module",
+    "communicationscraft:gps_module",
+    "communicationscraft:radar_module",
+    "communicationscraft:phone_module",
+    "communicationscraft:ae2_module"
   ]
 }

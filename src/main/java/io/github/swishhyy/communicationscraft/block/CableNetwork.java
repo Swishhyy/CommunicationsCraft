@@ -10,9 +10,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import io.github.swishhyy.communicationscraft.ModContent;
+import io.github.swishhyy.communicationscraft.radio.Jamming;
+import io.github.swishhyy.communicationscraft.radio.TowerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -42,7 +45,7 @@ public final class CableNetwork {
     static boolean connects(Level level, BlockPos pos, Direction fromCable) {
         if (!level.isLoaded(pos)) return false;
         BlockState state = level.getBlockState(pos);
-        return state.is(ModContent.CABLE) || state.is(ModContent.MICROPHONE)
+        return state.is(ModContent.CABLE) || state.is(ModContent.CABLE_CONNECTS)
                 || level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, fromCable.getOpposite()) != null;
     }
 
@@ -78,18 +81,31 @@ public final class CableNetwork {
 
     /** The tower base wired to a block, either touching it or through cables. */
     public static Optional<TowerBaseBlockEntity> findBase(Level level, BlockPos device) {
+        return find(level, device, TowerBaseBlockEntity.class);
+    }
+
+    static <T extends BlockEntity> Optional<T> find(Level level, BlockPos device, Class<T> type) {
         for (Direction side : Direction.values()) {
             BlockPos next = device.relative(side);
             if (!level.isLoaded(next)) continue;
-            if (level.getBlockEntity(next) instanceof TowerBaseBlockEntity base) return Optional.of(base);
+            BlockEntity touching = level.getBlockEntity(next);
+            if (type.isInstance(touching)) return Optional.of(type.cast(touching));
             if (!level.getBlockState(next).is(ModContent.CABLE)) continue;
             for (Endpoint end : endpoints(level, next)) {
-                if (level.isLoaded(end.pos) && level.getBlockEntity(end.pos) instanceof TowerBaseBlockEntity base) {
-                    return Optional.of(base);
-                }
+                BlockEntity wired = level.isLoaded(end.pos) && !end.pos.equals(device) ? level.getBlockEntity(end.pos) : null;
+                if (type.isInstance(wired)) return Optional.of(type.cast(wired));
             }
         }
         return Optional.empty();
+    }
+
+    /** How far a wired tower carries an AE2 access point, 0 without one. */
+    public static int accessPointRange(BlockEntity accessPoint) {
+        Level level = accessPoint.getLevel();
+        if (level == null || level.isClientSide) return 0;
+        return findBase(level, accessPoint.getBlockPos()).filter(TowerBaseBlockEntity::onAir)
+                .filter(base -> !Jamming.isJammed(level, base.getBlockPos()))
+                .map(base -> base.modules().getOrDefault(TowerModule.AE2, 0)).orElse(0);
     }
 
     private static int push(Level level, BlockPos cable, BlockPos source, int amount, boolean simulate) {

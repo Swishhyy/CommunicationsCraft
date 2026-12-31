@@ -10,7 +10,9 @@ import java.util.UUID;
 import io.github.swishhyy.communicationscraft.Config;
 import io.github.swishhyy.communicationscraft.ModContent;
 import io.github.swishhyy.communicationscraft.block.MicrophoneBlockEntity;
-import io.github.swishhyy.communicationscraft.block.RadioReceiverBlockEntity;
+import io.github.swishhyy.communicationscraft.block.RadioOutputBlockEntity;
+import io.github.swishhyy.communicationscraft.block.TapeRecorderBlockEntity;
+import io.github.swishhyy.communicationscraft.item.Carried;
 import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -24,12 +26,13 @@ import net.minecraft.world.item.ItemStack;
  * so the server thread works the routes out ahead and the voice thread only reads them.
  */
 public final class VoiceRoutes {
-    /** @param volume 0 to 1 */
-    public record Speaker(ServerLevel level, BlockPos pos, float volume) {}
+    /** @param range how far it carries, in blocks */
+    public record Speaker(ServerLevel level, BlockPos pos, float range) {}
 
-    /** @param walkies players who hear this on a walkie-talkie
-     *  @param receivers radio receivers that play it */
-    public record Route(Set<UUID> walkies, List<Speaker> receivers) {}
+    /** @param walkies players who hear this on a walkie-talkie or phone
+     *  @param receivers radio receivers and speakers that play it
+     *  @param recordings tapes and voicemails it goes on */
+    public record Route(Set<UUID> walkies, List<Speaker> receivers, List<VoiceRecording> recordings) {}
 
     private static volatile Map<UUID, Route> routes = Map.of();
 
@@ -46,29 +49,32 @@ public final class VoiceRoutes {
 
     public static void refresh(MinecraftServer server) {
         Map<UUID, Route> next = new HashMap<>();
-        for (ServerLevel level : server.getAllLevels()) addWalkies(level.players(), next);
+        for (ServerLevel level : server.getAllLevels()) addWalkies(level, next);
         RadioServer.devices(MicrophoneBlockEntity.class).forEach(mic -> mic.station().ifPresent(station -> {
             List<Speaker> speakers = receivers((ServerLevel) mic.getLevel(), station);
             for (ServerPlayer player : ((ServerLevel) mic.getLevel()).players()) {
                 if (!mic.hears(player)) continue;
-                List<Speaker> heard = route(next, player).receivers;
+                List<Speaker> heard = route(next, player.getUUID()).receivers;
                 // Two microphones on one station must not play the same voice twice.
                 for (Speaker speaker : speakers) if (!heard.contains(speaker)) heard.add(speaker);
             }
         }));
+        RadioServer.devices(TapeRecorderBlockEntity.class).forEach(recorder -> recorder.recording().ifPresent(recording -> {
+            for (ServerPlayer player : ((ServerLevel) recorder.getLevel()).players()) {
+                if (MicrophoneBlockEntity.isNear(player, recorder.getBlockPos())) route(next, player.getUUID()).recordings.add(recording);
+            }
+        }));
+        Phones.addRoutes((from, to) -> route(next, from).walkies.add(to), (from, recording) -> route(next, from).recordings.add(recording));
         routes = Map.copyOf(next);
     }
 
-    private static void addWalkies(List<? extends ServerPlayer> players, Map<UUID, Route> next) {
+    private static void addWalkies(ServerLevel level, Map<UUID, Route> next) {
         double range = Config.WALKIE_RANGE.get();
         Map<ServerPlayer, Set<Integer>> listening = new HashMap<>();
-        for (ServerPlayer player : players) {
+        for (ServerPlayer player : level.players()) {
             Set<Integer> channels = new HashSet<>();
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (stack.is(ModContent.WALKIE_TALKIE)) channels.add(WalkieTalkieItem.channel(stack));
-            }
-            if (!channels.isEmpty()) listening.put(player, channels);
+            Carried.stacks(player, ModContent.WALKIE_TALKIE).forEach(stack -> channels.add(WalkieTalkieItem.channel(stack)));
+            if (!channels.isEmpty() && !Jamming.isJammed(level, player.blockPosition())) listening.put(player, channels);
         }
         for (ServerPlayer talker : listening.keySet()) {
             for (InteractionHand hand : InteractionHand.values()) {
@@ -77,7 +83,7 @@ public final class VoiceRoutes {
                 listening.forEach((listener, channels) -> {
                     if (listener != talker && channels.contains(WalkieTalkieItem.channel(stack))
                             && listener.distanceToSqr(talker) <= range * range) {
-                        route(next, talker).walkies.add(listener.getUUID());
+                        route(next, talker.getUUID()).walkies.add(listener.getUUID());
                     }
                 });
             }
@@ -85,13 +91,13 @@ public final class VoiceRoutes {
     }
 
     private static List<Speaker> receivers(ServerLevel level, BlockPos station) {
-        return RadioServer.devices(RadioReceiverBlockEntity.class)
+        return RadioServer.devices(RadioOutputBlockEntity.class)
                 .filter(r -> r.getLevel() == level && r.volume() > 0
                         && r.reception().filter(found -> found.station().pos().equals(station)).isPresent())
-                .map(r -> new Speaker(level, r.getBlockPos(), r.volume() / 100F)).toList();
+                .map(r -> new Speaker(level, r.getBlockPos(), r.hearingRange() * r.volume() / 100F)).toList();
     }
 
-    private static Route route(Map<UUID, Route> routes, ServerPlayer player) {
-        return routes.computeIfAbsent(player.getUUID(), id -> new Route(new HashSet<>(), new ArrayList<>()));
+    private static Route route(Map<UUID, Route> routes, UUID player) {
+        return routes.computeIfAbsent(player, id -> new Route(new HashSet<>(), new ArrayList<>(), new ArrayList<>()));
     }
 }

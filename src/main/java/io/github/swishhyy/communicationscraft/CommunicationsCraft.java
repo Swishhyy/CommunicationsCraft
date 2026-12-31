@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import io.github.swishhyy.communicationscraft.network.Payloads;
 import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.RadioServer;
+import io.github.swishhyy.communicationscraft.world.AbandonedTowers;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -23,6 +24,7 @@ public final class CommunicationsCraft {
         modBus.addListener(ChunkLoading::register);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         NeoForge.EVENT_BUS.register(RadioServer.class);
+        NeoForge.EVENT_BUS.addListener(AbandonedTowers::chunkLoaded);
         NeoForge.EVENT_BUS.addListener(MusicLibrary::registerCommands);
     }
 

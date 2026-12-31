@@ -3,6 +3,10 @@ loaderVersion="${loader_version_range}"
 license="${mod_license}"
 issueTrackerURL="https://github.com/Swishhyy/CommunicationsCraft/issues"
 
+[[mixins]]
+config="communicationscraft.mixins.json"
+requiredMods=["ae2"]
+
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
@@ -10,7 +14,7 @@ displayName="${mod_name}"
 authors="Swishhyy"
 credits="MP3 decoding by JLayer (LGPL 2.1), included unmodified."
 description='''
-Build radio towers, run your own FM stations and talk over walkie-talkies.
+Build radio towers, run your own FM and AM stations, talk over walkie-talkies and phones, and see who is coming on radar.
 '''
 
 [[dependencies.${mod_id}]]
@@ -33,3 +37,31 @@ type="optional"
 versionRange="[1.21.1-2.5.0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="ae2"
+type="optional"
+versionRange="[19.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="computercraft"
+type="optional"
+versionRange="[1.113,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="journeymap"
+type="optional"
+versionRange="[1.21.1-6.0,)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="xaerominimap"
+type="optional"
+versionRange="[25,)"
+ordering="AFTER"
+side="CLIENT"

@@ -1,5 +1,12 @@
 package io.github.swishhyy.communicationscraft.compat.voicechat;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
@@ -8,15 +15,9 @@ import de.maxhenkel.voicechat.api.audiochannel.LocationalAudioChannel;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
+import de.maxhenkel.voicechat.api.opus.OpusEncoder;
 import de.maxhenkel.voicechat.api.packets.MicrophonePacket;
 import de.maxhenkel.voicechat.api.packets.StaticSoundPacket;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Function;
 
 /**
  * Feeds a voice packet to the real plugin and the real Simple Voice Chat server.
@@ -47,8 +48,13 @@ public final class VoiceTestPlugin implements VoicechatPlugin {
         StaticSoundPacket walkiePacket = fake(StaticSoundPacket.class, Map.of());
         StaticSoundPacket.Builder<?>[] builder = new StaticSoundPacket.Builder<?>[1];
         builder[0] = fake(StaticSoundPacket.Builder.class, Map.of("channelId", a -> builder[0], "build", a -> walkiePacket));
+        OpusEncoder encoder = api.createEncoder();
+        short[] tone = new short[960];
+        for (int i = 0; i < tone.length; i++) tone[i] = (short) (8000 * Math.sin(i * 0.06));
+        byte[] voice = encoder.encode(tone);
+        encoder.close();
         MicrophonePacket packet = fake(MicrophonePacket.class, Map.of(
-                "getOpusEncodedData", a -> new byte[] {1, 2, 3}, "isWhispering", a -> false,
+                "getOpusEncodedData", a -> voice, "isWhispering", a -> false,
                 "staticSoundPacketBuilder", a -> builder[0]));
         VoicechatServerApi recording = (VoicechatServerApi) Proxy.newProxyInstance(
                 VoiceTestPlugin.class.getClassLoader(), new Class<?>[] {VoicechatServerApi.class}, (proxy, method, args) -> {

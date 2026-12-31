@@ -1,6 +1,5 @@
 package io.github.swishhyy.communicationscraft;
 
-import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -13,19 +12,21 @@ import java.util.UUID;
 import io.github.swishhyy.communicationscraft.block.CoalGeneratorBlockEntity;
 import io.github.swishhyy.communicationscraft.block.MicrophoneBlockEntity;
 import io.github.swishhyy.communicationscraft.block.RadioReceiverBlockEntity;
-import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity;
 import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity.Status;
+import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity;
 import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
 import io.github.swishhyy.communicationscraft.network.ReceiverState;
 import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.RadioServer;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
 import io.github.swishhyy.communicationscraft.radio.VoiceRoutes;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,13 +37,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(CommunicationsCraft.ID)
 @PrefixGameTestTemplate(false)
+@EventBusSubscriber(modid = CommunicationsCraft.ID)
 public final class RadioGameTests {
     private static final String EMPTY = "empty";
     private static final int BOOT = 400;
@@ -50,8 +55,14 @@ public final class RadioGameTests {
 
     private RadioGameTests() {}
 
+    /** Real abandoned towers could happen to be on the frequency of a test. */
+    @SubscribeEvent
+    static void started(ServerStartedEvent event) {
+        if (event.getServer() instanceof GameTestServer) Config.ABANDONED_TOWERS.set(false);
+    }
+
     /** Every test uses its own frequency, because towers of parallel tests reach each other. */
-    private static TowerBaseBlockEntity tower(GameTestHelper helper, int height, int frequency) {
+    public static TowerBaseBlockEntity tower(GameTestHelper helper, int height, int frequency) {
         TowerBaseBlockEntity base = unpoweredTower(helper, height, frequency);
         base.energy().receiveEnergy(Integer.MAX_VALUE, false);
         return base;
@@ -62,7 +73,7 @@ public final class RadioGameTests {
         for (int i = 1; i <= height; i++) helper.setBlock(BASE.above(i), ModContent.MAST.get());
         helper.setBlock(BASE.above(height + 1), ModContent.FM_ANTENNA.get());
         TowerBaseBlockEntity base = helper.getBlockEntity(BASE);
-        base.configure("Test " + frequency, frequency);
+        base.configure("Test " + frequency, frequency, 0);
         return base;
     }
 
@@ -83,7 +94,7 @@ public final class RadioGameTests {
         });
         helper.runAfterDelay(200, () -> {
             assertStatus(helper, base, Status.ON_AIR);
-            helper.assertValueEqual(base.range(), Config.fmRange().radius(6), "range");
+            helper.assertValueEqual(base.range(), Config.radius(Config.FM_RANGE, 6), "range");
             helper.assertTrue(find(helper, 880, base.getBlockPos().east(base.range() - 1)).isPresent(), "signal inside the range");
             helper.assertTrue(find(helper, 880, base.getBlockPos().east(base.range() + 1)).isEmpty(), "no signal outside the range");
             helper.assertTrue(find(helper, 881, base.getBlockPos()).isEmpty(), "no signal on another frequency");
@@ -220,7 +231,7 @@ public final class RadioGameTests {
             VoiceRoutes.refresh(helper.getLevel().getServer());
             VoiceRoutes.Route route = VoiceRoutes.get(dj.getUUID());
             helper.assertTrue(route != null && route.receivers().equals(List.of(
-                    new VoiceRoutes.Speaker(helper.getLevel(), receiver.getBlockPos(), 0.5F))), "voice goes to the receiver");
+                    new VoiceRoutes.Speaker(helper.getLevel(), receiver.getBlockPos(), 16F))), "voice goes to the receiver");
             helper.setBlock(micPos, ModContent.MICROPHONE.get());
         });
         helper.runAfterDelay(260, () -> {
@@ -259,13 +270,13 @@ public final class RadioGameTests {
     }
 
     @SuppressWarnings("removal")
-    private static ServerPlayer player(GameTestHelper helper, BlockPos pos) {
+    public static ServerPlayer player(GameTestHelper helper, BlockPos pos) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setPos(helper.absolutePos(pos).getCenter());
         return player;
     }
 
-    private static void remove(ServerPlayer player) {
+    public static void remove(ServerPlayer player) {
         player.server.getPlayerList().remove(player);
     }
 
@@ -284,7 +295,7 @@ public final class RadioGameTests {
         TowerBaseBlockEntity base = (TowerBaseBlockEntity) level.getBlockEntity(far);
         // Its own owner, or the towers of the other tests use up the chunk loading limit.
         base.setOwner(UUID.randomUUID());
-        base.configure("Far", 892);
+        base.configure("Far", 892, 0);
         base.energy().receiveEnergy(Integer.MAX_VALUE, false);
         // The first boot needs a loaded chunk, as if the builder were still there.
         level.setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
@@ -320,7 +331,9 @@ public final class RadioGameTests {
         Path junk = MusicLibrary.folder().resolve("junk.mp3");
         Files.write(song, silentWav(5));
         Files.writeString(junk, "not music");
-        MusicLibrary.reload().join();
+        var server = helper.getLevel().getServer();
+        var reloaded = MusicLibrary.reload(server);
+        server.managedBlock(reloaded::isDone);
         Files.delete(junk);
         helper.assertValueEqual(MusicLibrary.playlist().tracks().size(), 1, "tracks found");
 
@@ -341,7 +354,7 @@ public final class RadioGameTests {
         });
     }
 
-    private static byte[] silentWav(int seconds) {
+    static byte[] silentWav(int seconds) {
         int rate = 8000;
         int size = rate * seconds;
         ByteBuffer wav = ByteBuffer.allocate(44 + size).order(ByteOrder.LITTLE_ENDIAN);

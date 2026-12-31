@@ -1,19 +1,18 @@
 package io.github.swishhyy.communicationscraft.client;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import io.github.swishhyy.communicationscraft.radio.AudioFormatType;
 import io.github.swishhyy.communicationscraft.radio.AudioProbe;
 import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.Track;
-import java.util.HexFormat;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

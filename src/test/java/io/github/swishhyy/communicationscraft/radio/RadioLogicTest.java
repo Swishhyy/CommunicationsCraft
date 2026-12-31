@@ -1,12 +1,16 @@
 package io.github.swishhyy.communicationscraft.radio;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import io.github.swishhyy.communicationscraft.radio.BootSequence.Phase;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class RadioLogicTest {
@@ -39,7 +43,7 @@ class RadioLogicTest {
         assertEquals("98.5 MHz", Frequency.format(985));
         assertEquals("100.0 MHz", Frequency.format(1000));
         assertEquals(Frequency.MIN, Frequency.clamp(-1));
-        assertEquals(Frequency.MAX, Frequency.clamp(99999));
+        assertEquals(Frequency.MAX, Frequency.clamp(5000));
     }
 
     @Test
@@ -134,5 +138,63 @@ class RadioLogicTest {
             assertThrows(IOException.class, () -> AudioProbe.durationMs(type, new byte[100]));
             assertThrows(IOException.class, () -> AudioProbe.durationMs(type, "this is just some text, not audio".repeat(9).getBytes()));
         }
+    }
+
+    @Test
+    void amFrequencies() {
+        int am = Frequency.inBand(985, true);
+        assertEquals("1000 kHz", Frequency.format(am));
+        assertTrue(Frequency.isAm(am));
+        assertEquals("530 kHz", Frequency.format(Frequency.min(true)));
+        assertEquals("1700 kHz", Frequency.format(Frequency.max(true)));
+        assertEquals(985, Frequency.inBand(985, false));
+        assertEquals(Frequency.DEFAULT, Frequency.inBand(am, false));
+        assertEquals(985, Frequency.parse(98.5));
+        assertEquals(am, Frequency.parse(1000));
+        assertEquals(Frequency.max(true), Frequency.clamp(99999));
+    }
+
+    @Test
+    void adsPlayBetweenSongsAndEachOneAirs() {
+        Playlist playlist = new Playlist(List.of(track(1, 1000), track(2, 1000), track(3, 1000)));
+        List<Track> ads = List.of(track(7, 100), track(8, 100), track(9, 100));
+        List<Track> played = new ArrayList<>();
+        // Two songs, an ad, a song, then the ads that had no break of their own.
+        for (long time = 0; time < 3300; time += 10) {
+            Track now = playlist.at(0, time, ads, 2).orElseThrow().track();
+            if (played.isEmpty() || !played.getLast().equals(now)) played.add(now);
+        }
+        assertEquals(6, played.size());
+        assertEquals(ads.get(0), played.get(2));
+        assertEquals(ads.subList(1, 3), played.subList(4, 6));
+        assertTrue(playlist.at(0, 50, ads, 0).filter(slot -> ads.contains(slot.track())).isEmpty());
+        assertTrue(Playlist.EMPTY.at(0, 50, ads, 2).isPresent());
+    }
+
+    @Test
+    void voicesAreMixedIntoAPlayableFile() throws IOException {
+        VoiceRecording recording = new VoiceRecording(2);
+        assertTrue(recording.wav().isEmpty());
+        UUID first = UUID.randomUUID();
+        short[] frame = new short[960];
+        Arrays.fill(frame, (short) 20_000);
+        for (int i = 0; i < 50; i++) recording.add(first, frame, i * 20L + i % 3);
+        // A second voice on top clips instead of wrapping around.
+        recording.add(UUID.randomUUID(), frame, 0);
+        byte[] wav = recording.wav().orElseThrow();
+        assertEquals(1000, AudioProbe.durationMs(AudioFormatType.WAV, wav));
+        ByteBuffer samples = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN);
+        assertEquals(32767, samples.getShort(44));
+        assertEquals(20_000, samples.getShort(44 + 2 * 1000));
+        // Nothing is written past the end.
+        recording.add(first, frame, 60_000);
+        assertEquals(2000, AudioProbe.durationMs(AudioFormatType.WAV, recording.wav().orElseThrow()));
+    }
+
+    @Test
+    void morseIsAudio() throws IOException {
+        long sos = AudioProbe.durationMs(AudioFormatType.WAV, Morse.wav("SOS"));
+        assertTrue(sos > 4000 && sos < 8000, "length " + sos);
+        assertTrue(AudioProbe.durationMs(AudioFormatType.WAV, Morse.wav("SOS X -1200 Z 34")) > sos);
     }
 }

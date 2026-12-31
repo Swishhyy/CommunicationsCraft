@@ -91,8 +91,9 @@ public final class ClientSmokeTest {
             }
             case 361 -> {
                 minecraft.setScreen(null);
-                onServer(minecraft, player -> look(player, 5.5, -58, -4.5, 25, 20));
+                onServer(minecraft, player -> look(player, 3.5, -58, -3.5, 35, 30));
             }
+            case 365 -> minecraft.player.getInventory().selected = 8;
             case 380 -> shot(minecraft, "5_close_up");
             case 381 -> onServer(minecraft, player -> look(player, -3.5, -60, -2.5, 0, 20));
             case 390 -> onServer(minecraft, player ->
@@ -117,7 +118,7 @@ public final class ClientSmokeTest {
 
     private static void build(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        level.setDayTime(13_200);
+        level.setDayTime(12_400);
         place(level, BASE, ModContent.TOWER_BASE.get());
         for (int i = 1; i <= MAST; i++) place(level, BASE.above(i), ModContent.MAST.get());
         place(level, BASE.above(MAST + 1), ModContent.FM_ANTENNA.get());
@@ -135,7 +136,9 @@ public final class ClientSmokeTest {
         List.of(ModContent.TOWER_BASE, ModContent.MAST, ModContent.FM_ANTENNA, ModContent.CABLE, ModContent.COAL_GENERATOR,
                         ModContent.RADIO_RECEIVER, ModContent.MICROPHONE, ModContent.FRAMING.get(DyeColor.ORANGE))
                 .forEach(block -> player.getInventory().add(block.toStack()));
-        player.getInventory().setItem(8, ModContent.WALKIE_TALKIE.toStack());
+        ItemStack walkie = ModContent.WALKIE_TALKIE.toStack();
+        walkie.set(ModContent.TRANSMITTING.get(), true);
+        player.getInventory().setItem(8, walkie);
         look(player, 0.5, -58, -9.5, 0, -8);
     }
 

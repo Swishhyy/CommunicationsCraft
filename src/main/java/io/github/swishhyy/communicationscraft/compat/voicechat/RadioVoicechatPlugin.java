@@ -38,7 +38,7 @@ public final class RadioVoicechatPlugin implements VoicechatPlugin {
     }
 
     /** Runs on the voice chat thread. */
-    private void onMicrophone(MicrophonePacketEvent event) {
+    void onMicrophone(MicrophonePacketEvent event) {
         VoicechatConnection sender = event.getSenderConnection();
         if (sender == null || event.isCancelled()) return;
         UUID talker = sender.getPlayer().getUuid();

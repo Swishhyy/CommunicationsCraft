@@ -71,6 +71,7 @@ neoForge {
 
 dependencies {
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+    gametestCompileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     // Run with -Pvoicechat to test next to the real mod.
     if (project.hasProperty('voicechat')) {
         runtimeOnly "maven.modrinth:simple-voice-chat:neoforge-${minecraft_version}-${voicechat_version}"

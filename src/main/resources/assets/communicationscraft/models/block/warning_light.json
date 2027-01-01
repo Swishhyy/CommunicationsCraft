@@ -1,0 +1,94 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:block/dark_metal",
+		"dark": "communicationscraft:block/dark_metal",
+		"light": "communicationscraft:block/warning_light",
+		"metal": "communicationscraft:block/antenna_metal"
+	},
+	"elements": [
+		{
+			"name": "base",
+			"from": [5, 0, 5],
+			"to": [11, 1.5, 11],
+			"faces": {
+				"north": {"uv": [5, 14.5, 11, 16], "texture": "#dark"},
+				"east": {"uv": [5, 14.5, 11, 16], "texture": "#dark"},
+				"south": {"uv": [5, 14.5, 11, 16], "texture": "#dark"},
+				"west": {"uv": [5, 14.5, 11, 16], "texture": "#dark"},
+				"up": {"uv": [5, 5, 11, 11], "texture": "#dark"},
+				"down": {"uv": [5, 5, 11, 11], "texture": "#dark", "cullface": "down"}
+			}
+		},
+		{
+			"name": "lamp",
+			"from": [6, 1.5, 6],
+			"to": [10, 7.5, 10],
+			"faces": {
+				"north": {"uv": [6, 8.5, 10, 14.5], "texture": "#light"},
+				"east": {"uv": [6, 8.5, 10, 14.5], "texture": "#light"},
+				"south": {"uv": [6, 8.5, 10, 14.5], "texture": "#light"},
+				"west": {"uv": [6, 8.5, 10, 14.5], "texture": "#light"}
+			}
+		},
+		{
+			"name": "cap",
+			"from": [5.5, 7.5, 5.5],
+			"to": [10.5, 8.5, 10.5],
+			"faces": {
+				"north": {"uv": [5.5, 7.5, 10.5, 8.5], "texture": "#dark"},
+				"east": {"uv": [5.5, 7.5, 10.5, 8.5], "texture": "#dark"},
+				"south": {"uv": [5.5, 7.5, 10.5, 8.5], "texture": "#dark"},
+				"west": {"uv": [5.5, 7.5, 10.5, 8.5], "texture": "#dark"},
+				"up": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#dark"},
+				"down": {"uv": [5.5, 5.5, 10.5, 10.5], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [5.25, 1.5, 5.25],
+			"to": [5.75, 7.5, 5.75],
+			"faces": {
+				"north": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"east": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"south": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"west": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [5.25, 1.5, 10.25],
+			"to": [5.75, 7.5, 10.75],
+			"faces": {
+				"north": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"east": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"south": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"west": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [10.25, 1.5, 5.25],
+			"to": [10.75, 7.5, 5.75],
+			"faces": {
+				"north": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"east": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"south": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"west": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"}
+			}
+		},
+		{
+			"name": "guard",
+			"from": [10.25, 1.5, 10.25],
+			"to": [10.75, 7.5, 10.75],
+			"faces": {
+				"north": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"east": {"uv": [5.25, 8.5, 5.75, 14.5], "texture": "#metal"},
+				"south": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"},
+				"west": {"uv": [10.25, 8.5, 10.75, 14.5], "texture": "#metal"}
+			}
+		}
+	]
+}

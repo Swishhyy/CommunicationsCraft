@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/station_sign",
+  "textures": {
+    "front": "communicationscraft:block/station_sign_front_on"
+  }
+}

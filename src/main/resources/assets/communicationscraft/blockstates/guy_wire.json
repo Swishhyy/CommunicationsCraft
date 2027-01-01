@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "communicationscraft:block/guy_wire"
+    },
+    "facing=east": {
+      "model": "communicationscraft:block/guy_wire",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "communicationscraft:block/guy_wire",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "communicationscraft:block/guy_wire",
+      "y": 270
+    }
+  }
+}

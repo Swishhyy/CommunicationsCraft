@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/floodlight_module",
+  "textures": {
+    "front": "communicationscraft:block/flood_lamp_on"
+  }
+}

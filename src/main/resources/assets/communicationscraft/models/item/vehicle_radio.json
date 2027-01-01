@@ -1,0 +1,84 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "communicationscraft:item/black_plastic",
+		"body": "communicationscraft:item/black_plastic",
+		"front": "communicationscraft:item/vehicle_radio_front",
+		"dark": "communicationscraft:block/dark_metal"
+	},
+	"elements": [
+		{
+			"name": "body",
+			"from": [1, 4, 6],
+			"to": [15, 11, 12],
+			"faces": {
+				"north": {"uv": [1, 5, 15, 12], "texture": "#front"},
+				"east": {"uv": [4, 5, 10, 12], "texture": "#body"},
+				"south": {"uv": [1, 5, 15, 12], "texture": "#body"},
+				"west": {"uv": [6, 5, 12, 12], "texture": "#body"},
+				"up": {"uv": [1, 6, 15, 12], "texture": "#body"},
+				"down": {"uv": [1, 4, 15, 10], "texture": "#body"}
+			}
+		},
+		{
+			"name": "knob",
+			"from": [2, 6.5, 5],
+			"to": [4, 8.5, 6],
+			"faces": {
+				"north": {"uv": [12, 7.5, 14, 9.5], "texture": "#dark"},
+				"east": {"uv": [10, 7.5, 11, 9.5], "texture": "#dark"},
+				"west": {"uv": [5, 7.5, 6, 9.5], "texture": "#dark"},
+				"up": {"uv": [2, 5, 4, 6], "texture": "#dark"},
+				"down": {"uv": [2, 10, 4, 11], "texture": "#dark"}
+			}
+		},
+		{
+			"name": "knob",
+			"from": [12, 6.5, 5],
+			"to": [14, 8.5, 6],
+			"faces": {
+				"north": {"uv": [2, 7.5, 4, 9.5], "texture": "#dark"},
+				"east": {"uv": [10, 7.5, 11, 9.5], "texture": "#dark"},
+				"west": {"uv": [5, 7.5, 6, 9.5], "texture": "#dark"},
+				"up": {"uv": [12, 5, 14, 6], "texture": "#dark"},
+				"down": {"uv": [12, 10, 14, 11], "texture": "#dark"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [15, -180, 0],
+			"translation": [0, 2.5, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [15, -180, 0],
+			"translation": [0, 2.5, 1],
+			"scale": [0.55, 0.55, 0.55]
+		},
+		"firstperson_righthand": {
+			"rotation": [5, -170, 5],
+			"translation": [0, 3.5, 0],
+			"scale": [0.42, 0.42, 0.42]
+		},
+		"firstperson_lefthand": {
+			"rotation": [5, -170, 5],
+			"translation": [0, 3.5, 0],
+			"scale": [0.42, 0.42, 0.42]
+		},
+		"ground": {
+			"translation": [0, 2, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"gui": {
+			"rotation": [20, -145, 0],
+			"scale": [0.85, 0.85, 0.85]
+		},
+		"fixed": {
+			"rotation": [0, -180, 0],
+			"scale": [0.9, 0.9, 0.9]
+		}
+	}
+}

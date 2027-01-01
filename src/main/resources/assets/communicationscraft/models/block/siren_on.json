@@ -1,0 +1,6 @@
+{
+  "parent": "communicationscraft:block/siren",
+  "textures": {
+    "light": "communicationscraft:block/red_light_on"
+  }
+}

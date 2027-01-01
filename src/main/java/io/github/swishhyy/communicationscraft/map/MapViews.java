@@ -20,6 +20,7 @@ import io.github.swishhyy.communicationscraft.radio.Frequency;
 import io.github.swishhyy.communicationscraft.radio.Jamming;
 import io.github.swishhyy.communicationscraft.radio.TowerModule;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
+import io.github.swishhyy.communicationscraft.radio.Trackers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -61,6 +62,8 @@ public final class MapViews {
         if (!covered) return blank(at, Component.translatable("communicationscraft.gps.no_signal"));
         int radius = GPS_RADIUS * Math.clamp(zoom, 1, 16);
         List<Blip> blips = new ArrayList<>(towers(level, at, radius));
+        Trackers.get(player.server).of(player.getUUID()).filter(t -> t.dimension() == level.dimension())
+                .forEach(t -> blips.add(new Blip(Kind.TRACKED, t.pos().getX(), t.pos().getZ(), 0, t.name())));
         blips.add(new Blip(Kind.SELF, at.getX(), at.getZ(), 0, ""));
         return view(level, Optional.empty(), at, radius, blips,
                 List.of(Component.translatable("communicationscraft.gps.position", at.getX(), at.getY(), at.getZ())));
@@ -104,7 +107,9 @@ public final class MapViews {
                         Component.translatable("communicationscraft.radar.range", base.range()),
                         Component.translatable("communicationscraft.screen.stored",
                                 base.energy().getEnergyStored() * 100L / Math.max(1, base.energy().getMaxEnergyStored()))));
-                base.modules().forEach((module, range) -> lines.add(module.text().copy().append(": " + range)));
+                base.modules().forEach((module, range) -> lines.add(module.hasRange()
+                        ? module.text().copy().append(": " + range) : module.text()));
+                if (base.onAir()) lines.add(Component.translatable("communicationscraft.radar.listeners", base.listeners()));
                 yield text(screen, at, lines);
             }
         };
@@ -179,7 +184,7 @@ public final class MapViews {
     /** What map mods show: towers that cover the player or belong to them. */
     public static TowerList towerList(ServerPlayer player) {
         return new TowerList(TowerNetwork.get(player.serverLevel()).onAir()
-                .filter(s -> s.owner().equals(player.getUUID()) || s.distance(player.blockPosition()) < s.range())
+                .filter(s -> s.owner().equals(player.getUUID()) || s.signal(player.blockPosition()) > 0)
                 .limit(MAX_BLIPS)
                 .map(s -> new Blip(Kind.TOWER, s.pos().getX(), s.pos().getZ(), s.range(), s.name())).toList());
     }

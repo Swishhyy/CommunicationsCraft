@@ -9,6 +9,7 @@ import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity;
 import io.github.swishhyy.communicationscraft.radio.Frequency;
 import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.RadioServer;
+import io.github.swishhyy.communicationscraft.radio.StationLinks;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -102,7 +103,13 @@ public final class ComputerCraftCompat {
             return base.energy().getMaxEnergyStored();
         }
 
-        /** Module names with their range. */
+        /** Players who hear this station right now. */
+        @LuaFunction(mainThread = true)
+        public final int getListeners() {
+            return base.listeners();
+        }
+
+        /** Module names with their range, or how many there are of those without one. */
         @LuaFunction(mainThread = true)
         public final Map<String, Integer> getModules() {
             Map<String, Integer> modules = new HashMap<>();
@@ -115,7 +122,7 @@ public final class ComputerCraftCompat {
         public final String getNowPlaying() {
             if (RadioServer.isLive(base.getLevel(), base.getBlockPos())) return null;
             return TowerNetwork.get((ServerLevel) base.getLevel()).station(base.getBlockPos()).filter(TowerNetwork.Station::onAir)
-                    .flatMap(MusicLibrary::slot).map(slot -> slot.track().title()).orElse(null);
+                    .map(station -> StationLinks.source((ServerLevel) base.getLevel(), station)).flatMap(MusicLibrary::slot).map(slot -> slot.track().title()).orElse(null);
         }
 
         @LuaFunction(mainThread = true)

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N",
+    "A",
+    "N"
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "A": {
+      "tag": "c:gems/amethyst"
+    }
+  },
+  "result": {
+    "id": "communicationscraft:channel_key",
+    "count": 1
+  }
+}

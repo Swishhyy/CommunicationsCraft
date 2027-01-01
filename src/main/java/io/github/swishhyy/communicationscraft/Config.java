@@ -33,6 +33,10 @@ public final class Config {
     public static final ModConfigSpec.IntValue UPLOAD_MEGABYTES_TOTAL;
     public static final ModConfigSpec.IntValue RECORDING_SECONDS;
     public static final ModConfigSpec.IntValue RECORDING_STORAGE_MEGABYTES;
+    public static final ModConfigSpec.IntValue WIND_OUTPUT;
+    public static final ModConfigSpec.IntValue BATTERY_CAPACITY;
+    public static final ModConfigSpec.IntValue LIGHTNING_ENERGY;
+    public static final ModConfigSpec.BooleanValue EMERGENCY_BROADCASTS;
     public static final ModConfigSpec.BooleanValue JAMMER_ENABLED;
     public static final ModConfigSpec.IntValue JAMMER_RADIUS;
     public static final ModConfigSpec.IntValue HANDHELD_RADAR_RADIUS;
@@ -50,6 +54,12 @@ public final class Config {
         MODULE_USAGE = b.comment("Extra energy a tower uses for each module, in FE per tick.")
                 .defineInRange("moduleUsage", 10, 0, 1_000_000);
         JAMMER_USAGE = b.comment("Energy a jammer uses, in FE per tick.").defineInRange("jammerUsage", 20, 0, 1_000_000);
+        WIND_OUTPUT = b.comment("Energy a wind turbine makes 100 blocks above sea level in clear weather, in FE per tick.")
+                .defineInRange("windTurbineOutput", 30, 0, 1_000_000);
+        BATTERY_CAPACITY = b.comment("Extra energy a tower with a backup battery can store, in FE.")
+                .defineInRange("batteryCapacity", 200_000, 0, 1_000_000_000);
+        LIGHTNING_ENERGY = b.comment("Energy a tower lightning rod catches from one strike, in FE.")
+                .defineInRange("lightningEnergy", 25_000, 0, 1_000_000_000);
         b.pop().push("towers");
         FM_RANGE = range(b, "FM antenna range as \"mast height:radius in blocks\", linear in between.", "fmRange",
                 "1:150", "25:500", "50:1000", "100:2000", "175:3500", "240:5000");
@@ -63,6 +73,8 @@ public final class Config {
                         "How many on-air towers per player keep their own chunk loaded, so they work with nobody nearby.",
                         "A generator must be in the same chunk as the base to keep running. 0 turns this off.")
                 .defineInRange("loadedTowersPerPlayer", 4, 0, 1_000);
+        EMERGENCY_BROADCASTS = b.comment("Whether an alert sensor wired to a tower can take over every radio in its range.")
+                .define("emergencyBroadcasts", true);
         b.pop().push("music");
         MAX_TRACK_MEGABYTES = b.comment("Larger music files are skipped by the server and refused by the client.")
                 .defineInRange("maxTrackMegabytes", 64, 1, 512);

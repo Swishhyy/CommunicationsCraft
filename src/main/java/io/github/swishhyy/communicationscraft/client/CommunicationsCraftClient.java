@@ -24,6 +24,7 @@ public final class CommunicationsCraftClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(ModContent.TOWER_BASE_ENTITY.get(), context -> new TowerRenderer());
             event.registerBlockEntityRenderer(ModContent.RADAR_SCREEN_ENTITY.get(), context -> new RadarScreenRenderer());
+            event.registerBlockEntityRenderer(ModContent.STATION_SIGN_ENTITY.get(), context -> new StationSignRenderer());
         });
         modBus.addListener((RegisterMenuScreensEvent event) ->
                 event.register(ModContent.COAL_GENERATOR_MENU.get(), CoalGeneratorScreen::new));

@@ -27,7 +27,7 @@ public record MapView(Optional<BlockPos> screen, int centerX, int centerZ, int s
     public static final int SIZE = 128;
     public static final StreamCodec<RegistryFriendlyByteBuf, MapView> CODEC = StreamCodec.ofMember(MapView::write, MapView::read);
 
-    public enum Kind { SELF, PLAYER, MONSTER, ANIMAL, TOWER }
+    public enum Kind { SELF, PLAYER, MONSTER, ANIMAL, TOWER, TRACKED }
 
     /** @param radius coverage ring, 0 for none */
     public record Blip(Kind kind, int x, int z, int radius, String label) {

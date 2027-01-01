@@ -19,6 +19,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  */
 public record ReceiverState(BlockPos pos, String station, float signal, boolean am, boolean live, Optional<Playlist.Slot> slot)
         implements CustomPacketPayload {
+    /** Stands for the radio of the vehicle the player rides, which has no block. */
+    public static final BlockPos VEHICLE = new BlockPos(0, -2048, 0);
     public static final Type<ReceiverState> TYPE = new Type<>(CommunicationsCraft.id("receiver_state"));
     public static final StreamCodec<FriendlyByteBuf, ReceiverState> CODEC =
             StreamCodec.ofMember(ReceiverState::write, ReceiverState::read);

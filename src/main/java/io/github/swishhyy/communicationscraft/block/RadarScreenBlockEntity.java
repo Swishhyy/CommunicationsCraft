@@ -49,7 +49,7 @@ public final class RadarScreenBlockEntity extends DeviceBlockEntity {
         regroup();
         if (!isController()) return;
         Optional<TowerBaseBlockEntity> base = panels().stream()
-                .flatMap(panel -> CableNetwork.findBase(level, panel).stream()).filter(TowerBaseBlockEntity::onAir).findFirst();
+                .flatMap(panel -> CableNetwork.findBase(level, panel).stream()).filter(tower -> tower.onAir() || mode == Mode.STATUS).findFirst();
         for (BlockPos panel : panels()) {
             if (level.getBlockEntity(panel) instanceof RadarScreenBlockEntity screen) screen.setLit(base.isPresent());
         }

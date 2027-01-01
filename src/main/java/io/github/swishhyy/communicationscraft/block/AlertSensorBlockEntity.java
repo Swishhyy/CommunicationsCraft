@@ -6,7 +6,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Pages everyone with its code when it gets a redstone signal. LIT means it has one. */
+/**
+ * Pages everyone with its code when it gets a redstone signal. LIT means it has one. Wired to a tower, it also
+ * takes over every radio in range for as long as the signal lasts.
+ */
 public final class AlertSensorBlockEntity extends CodedBlockEntity {
     private static final int COOLDOWN = 100;
     private long quietUntil;
@@ -28,5 +31,9 @@ public final class AlertSensorBlockEntity extends CodedBlockEntity {
             Alerts.page((ServerLevel) level, worldPosition, code(), message());
         }
         setLit(powered);
+        if (powered && every(10)) {
+            CableNetwork.findBase(level, worldPosition).filter(TowerBaseBlockEntity::onAir)
+                    .ifPresent(base -> base.broadcastEmergency(message().isEmpty() ? "Emergency" : message()));
+        }
     }
 }

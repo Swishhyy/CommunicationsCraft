@@ -1,16 +1,19 @@
 package io.github.swishhyy.communicationscraft.radio;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import io.github.swishhyy.communicationscraft.world.AbandonedTowers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,16 +27,43 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class TowerNetwork extends SavedData {
     private static final Factory<TowerNetwork> FACTORY = new Factory<>(TowerNetwork::new, TowerNetwork::load);
     private static final int MAX_REMOTES = 4096;
+    private static final int LIGHTNING_RADIUS = 64;
 
     /**
      * @param modules range of each module on the mast
      * @param ads recordings played between songs
      * @param adEvery songs between two ads, 0 for never
+     * @param beam where a directional dish points
+     * @param emergency message that takes over all radios in range, or empty
      */
     public record Station(BlockPos pos, String name, int frequency, int range, boolean onAir, UUID owner, boolean keptLoaded,
-                          Map<TowerModule, Integer> modules, List<Track> ads, int adEvery) {
+                          Map<TowerModule, Integer> modules, List<Track> ads, int adEvery,
+                          Optional<Direction> beam, String emergency) {
+        /** Inside its beam a dish reaches this much farther than its range to the sides. */
+        public static final int BEAM_FACTOR = 6;
+        private static final double BEAM_COSINE = Math.cos(Math.toRadians(20));
+
         public double distance(BlockPos at) {
             return Math.hypot(pos.getX() - at.getX(), pos.getZ() - at.getZ());
+        }
+
+        /** 1 at the tower, 0 or less where it is not heard. */
+        public float signal(BlockPos at) {
+            double distance = distance(at);
+            double reach = range;
+            if (beam.isPresent()) {
+                double along = (at.getX() - pos.getX()) * beam.get().getStepX() + (at.getZ() - pos.getZ()) * beam.get().getStepZ();
+                if (along >= distance * BEAM_COSINE) reach *= BEAM_FACTOR;
+            }
+            return reach <= 0 ? 0 : (float) (1 - distance / reach);
+        }
+
+        public boolean has(TowerModule module) {
+            return modules.containsKey(module);
+        }
+
+        Station offAir() {
+            return new Station(pos, name, frequency, range, false, owner, keptLoaded, modules, ads, adEvery, beam, "");
         }
 
         public boolean covers(TowerModule module, BlockPos at) {
@@ -77,7 +107,7 @@ public final class TowerNetwork extends SavedData {
     public void setOffAir(BlockPos pos) {
         Station s = stations.get(pos);
         if (s == null) return;
-        put(new Station(s.pos, s.name, s.frequency, s.range, false, s.owner, s.keptLoaded, s.modules, s.ads, s.adEvery));
+        put(s.offAir());
     }
 
     public Optional<Station> station(BlockPos pos) {
@@ -88,14 +118,32 @@ public final class TowerNetwork extends SavedData {
         return stations.values().stream().filter(Station::onAir);
     }
 
-    /** The strongest station on a frequency. Height differences do not count. */
+    /** The strongest station on a frequency, or an emergency broadcast on any. Height differences do not count. */
     public Optional<Reception> find(int frequency, BlockPos at) {
-        if (Jamming.isJammed(level, at)) return Optional.empty();
+        List<Reception> heard = heard(at);
+        return heard.stream().filter(r -> !r.station.emergency.isEmpty()).findFirst()
+                .or(() -> heard.stream().filter(r -> r.station.frequency == frequency).findFirst());
+    }
+
+    /** Every station that can be received at a place, strongest first. */
+    public List<Reception> heard(BlockPos at) {
+        if (Jamming.isJammed(level, at)) return List.of();
         return Stream.concat(onAir(), AbandonedTowers.near(level, at, silenced))
-                .filter(s -> s.frequency == frequency && s.range > 0)
-                .map(s -> new Reception(s, (float) (1 - s.distance(at) / s.range)))
-                .filter(r -> r.signal > 0)
-                .max(Comparator.comparingDouble(Reception::signal));
+                .map(s -> new Reception(s, s.signal(at))).filter(r -> r.signal > 0)
+                .sorted(Comparator.comparingDouble(Reception::signal).reversed()).toList();
+    }
+
+    /** The next frequency up with a station, starting over at the bottom. */
+    public OptionalInt next(int frequency, BlockPos at) {
+        int[] found = heard(at).stream().mapToInt(r -> r.station.frequency).sorted().toArray();
+        OptionalInt higher = Arrays.stream(found).filter(f -> f > frequency).findFirst();
+        return higher.isPresent() ? higher : Arrays.stream(found).findFirst();
+    }
+
+    /** A tower with a lightning rod close enough to catch a strike. */
+    public Optional<Station> lightningRod(BlockPos strike) {
+        return stations.values().stream().filter(s -> s.has(TowerModule.LIGHTNING) && s.distance(strike) <= LIGHTNING_RADIUS)
+                .min(Comparator.comparingDouble(s -> s.distance(strike)));
     }
 
     /** The nearest tower that offers a module at a place. */
@@ -134,7 +182,8 @@ public final class TowerNetwork extends SavedData {
             BlockPos pos = BlockPos.of(s.getLong("pos"));
             // Off air until the base is loaded and confirms it, which also brings back modules and ads.
             network.stations.put(pos, new Station(pos, s.getString("name"), s.getInt("frequency"), s.getInt("range"),
-                    false, s.getUUID("owner"), s.getBoolean("kept_loaded"), Map.of(), List.of(), 0));
+                    false, s.getUUID("owner"), s.getBoolean("kept_loaded"), Map.of(), List.of(), 0,
+                    Optional.empty(), ""));
         }
         for (Tag code : tag.getList("remotes", Tag.TAG_STRING)) network.remotes.add(code.getAsString());
         for (long id : tag.getLongArray("silenced")) network.silenced.add(id);

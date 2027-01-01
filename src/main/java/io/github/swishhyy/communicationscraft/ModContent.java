@@ -10,11 +10,14 @@ import io.github.swishhyy.communicationscraft.block.*;
 import io.github.swishhyy.communicationscraft.client.ClientHooks;
 import io.github.swishhyy.communicationscraft.compat.computercraft.ComputerCraftCompat;
 import io.github.swishhyy.communicationscraft.item.CodeItem;
+import io.github.swishhyy.communicationscraft.item.GadgetItem;
 import io.github.swishhyy.communicationscraft.item.ScreenItem;
 import io.github.swishhyy.communicationscraft.item.TapeItem;
 import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
 import io.github.swishhyy.communicationscraft.radio.TowerModule;
 import io.github.swishhyy.communicationscraft.radio.Track;
+import io.github.swishhyy.communicationscraft.radio.Trackers;
+import io.github.swishhyy.communicationscraft.radio.VehicleRadios;
 import io.github.swishhyy.communicationscraft.world.AbandonedTowerFeature;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -67,7 +70,7 @@ public final class ModContent {
 
     static {
         for (TowerModule module : TowerModule.values()) {
-            MODULES.put(module, block(module.id() + "_module", p -> new ModuleBlock(p, module), metal().noOcclusion()));
+            MODULES.put(module, block(module.id() + "_module", p -> new ModuleBlock(p, module), glowing(15).noOcclusion()));
         }
     }
 
@@ -93,6 +96,16 @@ public final class ModContent {
             Block.box(1, 0, 1, 15, 16, 15), false, () -> ModContent.JAMMER_ENTITY.get());
     public static final DeferredBlock<DeviceBlock> RADAR_SCREEN = device("radar_screen", glowing(7),
             Block.box(0, 0, 0, 16, 16, 16), false, () -> ModContent.RADAR_SCREEN_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> SIREN = device("siren", glowing(7),
+            Block.box(3, 0, 3, 13, 15, 13), false, () -> ModContent.SIREN_ENTITY.get());
+    public static final DeferredBlock<DeviceBlock> STATION_SIGN = device("station_sign", glowing(10),
+            Block.box(0, 3, 12, 16, 13, 16), false, () -> ModContent.STATION_SIGN_ENTITY.get());
+    public static final DeferredBlock<DecorBlock> CATWALK =
+            block("catwalk", p -> new DecorBlock(p, Block.box(0, 14, 0, 16, 16, 16)), metal().noOcclusion());
+    public static final DeferredBlock<DecorBlock> WARNING_LIGHT =
+            block("warning_light", p -> new DecorBlock(p, Block.box(5, 0, 5, 11, 9, 11)), metal().noOcclusion().noCollission().lightLevel(s -> 9));
+    public static final DeferredBlock<GuyWireBlock> GUY_WIRE =
+            block("guy_wire", GuyWireBlock::new, metal().noOcclusion().noCollission());
     public static final Map<DyeColor, DeferredBlock<Block>> FRAMING = new EnumMap<>(DyeColor.class);
 
     static {
@@ -106,6 +119,14 @@ public final class ModContent {
     public static final DeferredItem<TapeItem> TAPE = ITEMS.registerItem("tape", TapeItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<CodeItem> REMOTE = ITEMS.registerItem("remote", CodeItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<CodeItem> PAGER = ITEMS.registerItem("pager", CodeItem::new, new Item.Properties().stacksTo(1));
+    /** Keeps walkie-talkies private. */
+    public static final DeferredItem<CodeItem> CHANNEL_KEY = ITEMS.registerItem("channel_key", CodeItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<GadgetItem> SIGNAL_FINDER = ITEMS.registerItem("signal_finder",
+            p -> new GadgetItem(p, GadgetItem::findSignals), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<GadgetItem> TRACKER = ITEMS.registerItem("tracker",
+            p -> new GadgetItem(p, (player, pos, stack) -> pos != null && Trackers.get(player.server).use(player, pos, stack)));
+    public static final DeferredItem<GadgetItem> VEHICLE_RADIO = ITEMS.registerItem("vehicle_radio",
+            p -> new GadgetItem(p, (player, pos, stack) -> pos == null && VehicleRadios.retuneRidden(player)));
     // Keep these as lambdas: a method reference would load client classes on a dedicated server.
     public static final DeferredItem<ScreenItem> GPS = ITEMS.registerItem("gps",
             p -> new ScreenItem(p, () -> ClientHooks.openMap(false)), new Item.Properties().stacksTo(1));
@@ -136,6 +157,10 @@ public final class ModContent {
             blockEntity("jammer", JammerBlockEntity::new, JAMMER);
     public static final Supplier<BlockEntityType<RadarScreenBlockEntity>> RADAR_SCREEN_ENTITY =
             blockEntity("radar_screen", RadarScreenBlockEntity::new, RADAR_SCREEN);
+
+    public static final Supplier<BlockEntityType<SirenBlockEntity>> SIREN_ENTITY = blockEntity("siren", SirenBlockEntity::new, SIREN);
+    public static final Supplier<BlockEntityType<StationSignBlockEntity>> STATION_SIGN_ENTITY =
+            blockEntity("station_sign", StationSignBlockEntity::new, STATION_SIGN);
 
     public static final DeferredHolder<MenuType<?>, MenuType<CoalGeneratorMenu>> COAL_GENERATOR_MENU =
             MENUS.register("coal_generator", () -> new MenuType<>(CoalGeneratorMenu::new, FeatureFlags.DEFAULT_FLAGS));

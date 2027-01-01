@@ -25,6 +25,11 @@ final class EnergyBuffer extends EnergyStorage {
         return moved;
     }
 
+    void setCapacity(int capacity) {
+        this.capacity = capacity;
+        set(energy);
+    }
+
     void set(int amount) {
         int clamped = Math.clamp(amount, 0, capacity);
         if (clamped == energy) return;

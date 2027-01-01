@@ -5,10 +5,13 @@ import io.github.swishhyy.communicationscraft.network.ReceiverState;
 import io.github.swishhyy.communicationscraft.radio.Frequency;
 import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.RadioServer;
+import io.github.swishhyy.communicationscraft.radio.StationLinks;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -47,7 +50,15 @@ public abstract class RadioOutputBlockEntity extends DeviceBlockEntity {
             if (!player.connection.hasChannel(ReceiverState.TYPE)) continue;
             if (state == null) state = state();
             PacketDistributor.sendToPlayer(player, state);
+            if (reception.isPresent()) warn(player, reception.get().station());
         }
+    }
+
+    /** Shows the text of an emergency broadcast to someone who hears it. */
+    public static void warn(ServerPlayer player, TowerNetwork.Station station) {
+        if (station.emergency().isEmpty()) return;
+        player.displayClientMessage(Component.translatable("communicationscraft.emergency", station.emergency())
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
     }
 
     /** Tells nearby players next tick, so that clients already have the new block state by then. */
@@ -57,11 +68,15 @@ public abstract class RadioOutputBlockEntity extends DeviceBlockEntity {
     }
 
     public ReceiverState state() {
-        if (reception.isEmpty()) return new ReceiverState(worldPosition, "", 0, false, false, Optional.empty());
+        return describe((ServerLevel) level, worldPosition, reception);
+    }
+
+    public static ReceiverState describe(ServerLevel level, BlockPos pos, Optional<TowerNetwork.Reception> reception) {
+        if (reception.isEmpty()) return new ReceiverState(pos, "", 0, false, false, Optional.empty());
         TowerNetwork.Station station = reception.get().station();
         boolean live = RadioServer.isLive(level, station.pos());
-        return new ReceiverState(worldPosition, station.name(), reception.get().signal(), Frequency.isAm(station.frequency()),
-                live, live ? Optional.empty() : MusicLibrary.slot(station));
+        return new ReceiverState(pos, station.emergency().isEmpty() ? station.name() : station.emergency(), reception.get().signal(), Frequency.isAm(station.frequency()),
+                live, live ? Optional.empty() : MusicLibrary.slot(StationLinks.source(level, station)));
     }
 
     /** The station this plays right now. */

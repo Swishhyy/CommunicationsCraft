@@ -1,6 +1,7 @@
 package io.github.swishhyy.communicationscraft.client;
 
 import java.util.Optional;
+import io.github.swishhyy.communicationscraft.ModContent;
 import io.github.swishhyy.communicationscraft.block.CodedBlockEntity;
 import io.github.swishhyy.communicationscraft.block.RadioReceiverBlockEntity;
 import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity;
@@ -32,7 +33,7 @@ public final class ClientHooks {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level.getBlockEntity(pos) instanceof CodedBlockEntity machine) {
             minecraft.setScreen(new CodeScreen(machine.getBlockState().getBlock().getName(), Optional.of(pos), false,
-                    machine.code(), machine.hasMessage() ? Optional.of(machine.message()) : Optional.empty()));
+                    machine.code(), machine.hasMessage() ? Optional.of(machine.message()) : Optional.empty(), false));
         }
     }
 
@@ -40,7 +41,7 @@ public final class ClientHooks {
         Minecraft minecraft = Minecraft.getInstance();
         ItemStack stack = minecraft.player.getItemInHand(hand);
         minecraft.setScreen(new CodeScreen(stack.getHoverName(), Optional.empty(), hand == InteractionHand.OFF_HAND,
-                CodeItem.code(stack), Optional.empty()));
+                CodeItem.code(stack), Optional.empty(), stack.is(ModContent.PAGER)));
     }
 
     public static void openMap(boolean radar) {

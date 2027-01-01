@@ -74,6 +74,7 @@ public final class ClientMaps {
             case MONSTER -> 0xFFFF4B3E;
             case ANIMAL -> 0xFFB7E36A;
             case TOWER -> 0xFFFFC14D;
+            case TRACKED -> 0xFFE07BFF;
         };
     }
 

@@ -11,6 +11,7 @@ import io.github.swishhyy.communicationscraft.client.MapMarkers;
 import io.github.swishhyy.communicationscraft.client.PhoneScreen;
 import io.github.swishhyy.communicationscraft.item.CodeItem;
 import io.github.swishhyy.communicationscraft.map.MapViews;
+import io.github.swishhyy.communicationscraft.radio.Alerts;
 import io.github.swishhyy.communicationscraft.radio.Phones;
 import io.github.swishhyy.communicationscraft.radio.TrackSender;
 import io.github.swishhyy.communicationscraft.radio.Uploads;
@@ -27,7 +28,7 @@ public final class Payloads {
     private Payloads() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         // Keep these as lambdas: a method reference would load client classes on a dedicated server.
         registrar.playToClient(ReceiverState.TYPE, ReceiverState.CODEC, (payload, context) -> ClientRadio.onState(payload));
         registrar.playToClient(TrackChunk.TYPE, TrackChunk.CODEC, (payload, context) -> ClientRadio.onChunk(payload));
@@ -40,7 +41,9 @@ public final class Payloads {
         registrar.playToServer(ConfigureTower.TYPE, ConfigureTower.CODEC, (payload, context) -> {
             if (canEdit(context.player(), payload.pos())
                     && context.player().level().getBlockEntity(payload.pos()) instanceof TowerBaseBlockEntity base) {
-                base.claim(context.player().getUUID());
+                if (!base.mayEdit(context.player())) return;
+                base.claim(context.player());
+                base.setLocked(payload.locked());
                 base.configure(StringUtil.filterText(payload.name()), payload.frequency(), payload.adEvery());
             }
         });
@@ -51,6 +54,8 @@ public final class Payloads {
             }
         });
         registrar.playToServer(ConfigureCode.TYPE, ConfigureCode.CODEC, (payload, context) -> configureCode(context.player(), payload));
+        registrar.playToServer(Sos.TYPE, Sos.CODEC, (payload, context) -> Alerts.sos((ServerPlayer) context.player(), CodeItem.code(
+                context.player().getItemInHand(payload.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND))));
         registrar.playToServer(MapRequest.TYPE, MapRequest.CODEC,
                 (payload, context) -> MapViews.request((ServerPlayer) context.player(), payload));
         registrar.playToServer(PhoneAction.TYPE, PhoneAction.CODEC,

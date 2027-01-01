@@ -33,6 +33,20 @@
     "communicationscraft:gps_module",
     "communicationscraft:radar_module",
     "communicationscraft:phone_module",
-    "communicationscraft:ae2_module"
+    "communicationscraft:ae2_module",
+    "communicationscraft:relay_module",
+    "communicationscraft:dish_module",
+    "communicationscraft:amplifier_module",
+    "communicationscraft:repeater_module",
+    "communicationscraft:uplink_module",
+    "communicationscraft:lightning_module",
+    "communicationscraft:wind_module",
+    "communicationscraft:battery_module",
+    "communicationscraft:floodlight_module",
+    "communicationscraft:siren",
+    "communicationscraft:station_sign",
+    "communicationscraft:catwalk",
+    "communicationscraft:warning_light",
+    "communicationscraft:guy_wire"
   ]
 }

@@ -15,6 +15,7 @@ import io.github.swishhyy.communicationscraft.block.TapeRecorderBlockEntity;
 import io.github.swishhyy.communicationscraft.item.Carried;
 import io.github.swishhyy.communicationscraft.item.WalkieTalkieItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,9 +52,12 @@ public final class VoiceRoutes {
         Map<UUID, Route> next = new HashMap<>();
         for (ServerLevel level : server.getAllLevels()) addWalkies(level, next);
         RadioServer.devices(MicrophoneBlockEntity.class).forEach(mic -> mic.station().ifPresent(station -> {
-            List<Speaker> speakers = receivers((ServerLevel) mic.getLevel(), station);
+            GlobalPos source = StationLinks.sourceOf(mic.getLevel(), station);
+            List<Speaker> speakers = receivers(source);
+            Set<UUID> passengers = VehicleRadios.listeners(source);
             for (ServerPlayer player : ((ServerLevel) mic.getLevel()).players()) {
                 if (!mic.hears(player)) continue;
+                passengers.stream().filter(id -> !id.equals(player.getUUID())).forEach(route(next, player.getUUID()).walkies::add);
                 List<Speaker> heard = route(next, player.getUUID()).receivers;
                 // Two microphones on one station must not play the same voice twice.
                 for (Speaker speaker : speakers) if (!heard.contains(speaker)) heard.add(speaker);
@@ -70,10 +74,10 @@ public final class VoiceRoutes {
 
     private static void addWalkies(ServerLevel level, Map<UUID, Route> next) {
         double range = Config.WALKIE_RANGE.get();
-        Map<ServerPlayer, Set<Integer>> listening = new HashMap<>();
+        Map<ServerPlayer, Set<String>> listening = new HashMap<>();
         for (ServerPlayer player : level.players()) {
-            Set<Integer> channels = new HashSet<>();
-            Carried.stacks(player, ModContent.WALKIE_TALKIE).forEach(stack -> channels.add(WalkieTalkieItem.channel(stack)));
+            Set<String> channels = new HashSet<>();
+            Carried.stacks(player, ModContent.WALKIE_TALKIE).forEach(stack -> channels.add(WalkieTalkieItem.line(stack)));
             if (!channels.isEmpty() && !Jamming.isJammed(level, player.blockPosition())) listening.put(player, channels);
         }
         for (ServerPlayer talker : listening.keySet()) {
@@ -81,8 +85,9 @@ public final class VoiceRoutes {
                 ItemStack stack = talker.getItemInHand(hand);
                 if (!stack.is(ModContent.WALKIE_TALKIE) || !WalkieTalkieItem.isTransmitting(stack)) continue;
                 listening.forEach((listener, channels) -> {
-                    if (listener != talker && channels.contains(WalkieTalkieItem.channel(stack))
-                            && listener.distanceToSqr(talker) <= range * range) {
+                    if (listener != talker && channels.contains(WalkieTalkieItem.line(stack))
+                            && (listener.distanceToSqr(talker) <= range * range || TowerNetwork.get(level)
+                            .connects(TowerModule.REPEATER, talker.blockPosition(), listener.blockPosition()))) {
                         route(next, talker.getUUID()).walkies.add(listener.getUUID());
                     }
                 });
@@ -90,11 +95,11 @@ public final class VoiceRoutes {
         }
     }
 
-    private static List<Speaker> receivers(ServerLevel level, BlockPos station) {
+    private static List<Speaker> receivers(GlobalPos source) {
         return RadioServer.devices(RadioOutputBlockEntity.class)
-                .filter(r -> r.getLevel() == level && r.volume() > 0
-                        && r.reception().filter(found -> found.station().pos().equals(station)).isPresent())
-                .map(r -> new Speaker(level, r.getBlockPos(), r.hearingRange() * r.volume() / 100F)).toList();
+                .filter(r -> r.volume() > 0 && r.reception()
+                        .filter(found -> StationLinks.sourceOf(r.getLevel(), found.station().pos()).equals(source)).isPresent())
+                .map(r -> new Speaker((ServerLevel) r.getLevel(), r.getBlockPos(), r.hearingRange() * r.volume() / 100F)).toList();
     }
 
     private static Route route(Map<UUID, Route> routes, UUID player) {

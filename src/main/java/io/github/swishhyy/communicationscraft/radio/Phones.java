@@ -55,6 +55,7 @@ public final class Phones extends SavedData {
         UUID callee;
         boolean answered;
         VoiceRecording voicemail;
+        long voicemailAt;
 
         Call(UUID caller, String callerNumber, String number) {
             this.caller = caller;
@@ -158,6 +159,7 @@ public final class Phones extends SavedData {
         UUID callee = call.callee;
         call.callee = null;
         call.voicemail = new VoiceRecording(Config.RECORDING_SECONDS.get());
+        call.voicemailAt = RadioServer.clock().now();
         if (callee != null) tell(server, callee);
         tell(server, call.caller);
         ServerPlayer caller = server.getPlayerList().getPlayer(call.caller);
@@ -203,7 +205,7 @@ public final class Phones extends SavedData {
             if (caller == null || !holds(caller, call.callerNumber) || !isCovered(caller)) {
                 end(server, call);
             } else if (call.voicemail != null) {
-                if (elapsed >= RING_MS + call.voicemail.maxMs()) end(server, call);
+                if (RadioServer.clock().now() - call.voicemailAt >= call.voicemail.maxMs()) end(server, call);
             } else if (callee == null || !holds(callee, call.number) || !isCovered(callee)) {
                 if (call.answered) end(server, call);
                 else startVoicemail(server, call);

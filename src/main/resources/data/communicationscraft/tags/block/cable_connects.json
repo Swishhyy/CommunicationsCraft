@@ -1,5 +1,7 @@
 {
   "values": [
+    "communicationscraft:alert_sensor",
+    "communicationscraft:station_sign",
     "communicationscraft:microphone",
     "communicationscraft:speaker",
     "communicationscraft:radio_receiver",

@@ -60,6 +60,7 @@ public final class MusicLibrary {
     public static Optional<Playlist.Slot> slot(TowerNetwork.Station station) {
         long clock = RadioServer.clock().now();
         long seed = station.pos().asLong();
+        if (!station.emergency().isEmpty()) return new Playlist(List.of(EmergencyTone.TRACK)).at(0, clock);
         // An abandoned tower only repeats its own message.
         if (station.owner().equals(AbandonedTowers.OWNER)) return new Playlist(station.ads()).at(seed, clock);
         return playlist.at(seed, clock, station.ads(), station.adEvery());
@@ -67,7 +68,7 @@ public final class MusicLibrary {
 
     /** Opens a track for a client. Empty if there is no such track. */
     static Optional<InputStream> open(MinecraftServer server, String hash) throws IOException {
-        Optional<byte[]> signal = AbandonedTowers.signal(hash);
+        Optional<byte[]> signal = AbandonedTowers.signal(hash).or(() -> EmergencyTone.file(hash));
         if (signal.isPresent()) return Optional.of(new ByteArrayInputStream(signal.get()));
         Optional<Path> file = Optional.ofNullable(library.files.get(hash)).or(() -> TrackStore.get(server).file(hash));
         return file.isEmpty() ? Optional.empty() : Optional.of(Files.newInputStream(file.get()));

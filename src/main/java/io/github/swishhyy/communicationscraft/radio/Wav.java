@@ -1,11 +1,23 @@
 package io.github.swishhyy.communicationscraft.radio;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.HexFormat;
 
 /** Writes 16 bit mono WAV files. */
 public final class Wav {
     private Wav() {}
+
+    /** The track entry for a file that came from {@link #encode}. */
+    public static Track describe(byte[] wav, String title) {
+        try {
+            return new Track(HexFormat.of().formatHex(MusicLibrary.sha256().digest(wav)), title,
+                    AudioFormatType.WAV, wav.length, AudioProbe.durationMs(AudioFormatType.WAV, wav));
+        } catch (IOException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
 
     public static byte[] encode(short[] samples, int length, int rate) {
         int size = length * 2;

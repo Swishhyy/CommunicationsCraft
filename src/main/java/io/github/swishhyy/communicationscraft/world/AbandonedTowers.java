@@ -1,8 +1,6 @@
 package io.github.swishhyy.communicationscraft.world;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,13 +12,11 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import io.github.swishhyy.communicationscraft.Config;
 import io.github.swishhyy.communicationscraft.block.TowerBaseBlockEntity;
-import io.github.swishhyy.communicationscraft.radio.AudioFormatType;
-import io.github.swishhyy.communicationscraft.radio.AudioProbe;
 import io.github.swishhyy.communicationscraft.radio.Frequency;
 import io.github.swishhyy.communicationscraft.radio.Morse;
-import io.github.swishhyy.communicationscraft.radio.MusicLibrary;
 import io.github.swishhyy.communicationscraft.radio.TowerNetwork;
 import io.github.swishhyy.communicationscraft.radio.Track;
+import io.github.swishhyy.communicationscraft.radio.Wav;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -91,21 +87,16 @@ public final class AbandonedTowers {
 
     private static TowerNetwork.Station station(Site site) {
         return new TowerNetwork.Station(site.pos, "SOS", site.frequency, RANGE, true, OWNER, false, Map.of(),
-                List.of(signal(site).track), 0);
+                List.of(signal(site).track), 0, Optional.empty(), "");
     }
 
     private static Signal signal(Site site) {
         Signal known = SIGNALS.get(site.id);
         if (known != null && known.track.title().equals(site.message())) return known;
         byte[] wav = Morse.wav(site.message());
-        try {
-            Signal signal = new Signal(new Track(HexFormat.of().formatHex(MusicLibrary.sha256().digest(wav)), site.message(),
-                    AudioFormatType.WAV, wav.length, AudioProbe.durationMs(AudioFormatType.WAV, wav)), wav);
-            SIGNALS.put(site.id, signal);
-            return signal;
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+        Signal signal = new Signal(Wav.describe(wav, site.message()), wav);
+        SIGNALS.put(site.id, signal);
+        return signal;
     }
 
     /** The file of a signal that a client was told about. */

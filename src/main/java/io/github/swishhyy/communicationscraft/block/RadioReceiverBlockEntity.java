@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class RadioReceiverBlockEntity extends RadioOutputBlockEntity {
     private int frequency = Frequency.DEFAULT;
+    /** Empty until the first tick, so that loading a powered receiver does not retune it. */
+    private Optional<Boolean> powered = Optional.empty();
 
     public RadioReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.RADIO_RECEIVER_ENTITY.get(), pos, state);
@@ -27,6 +29,20 @@ public final class RadioReceiverBlockEntity extends RadioOutputBlockEntity {
     @Override
     Optional<TowerNetwork.Reception> receive() {
         return TowerNetwork.get((ServerLevel) level).find(frequency, worldPosition);
+    }
+
+    /** A redstone pulse tunes to the next station up. */
+    @Override
+    void serverTick() {
+        boolean signal = level.hasNeighborSignal(worldPosition);
+        if (signal && powered.filter(was -> !was).isPresent()) {
+            TowerNetwork.get((ServerLevel) level).next(frequency, worldPosition).ifPresent(next -> {
+                frequency = next;
+                updateSoon();
+            });
+        }
+        powered = Optional.of(signal);
+        super.serverTick();
     }
 
     @Override

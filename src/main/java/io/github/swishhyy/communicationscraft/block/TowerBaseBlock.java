@@ -45,7 +45,7 @@ public final class TowerBaseBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (placer instanceof Player player && level.getBlockEntity(pos) instanceof TowerBaseBlockEntity base) {
-            base.setOwner(player.getUUID());
+            base.setOwner(player.getUUID(), player.getGameProfile().getName());
         }
     }
 
@@ -55,7 +55,9 @@ public final class TowerBaseBlock extends Block implements EntityBlock {
         if (!stack.has(ModContent.TRACK.get()) || !(level.getBlockEntity(pos) instanceof TowerBaseBlockEntity base)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide) {
+        if (!base.mayEdit(player)) {
+            sayLocked(player, base);
+        } else if (!level.isClientSide) {
             boolean added = base.insertTape(stack);
             if (added) stack.consume(1, player);
             player.displayClientMessage(Component.translatable(
@@ -64,12 +66,17 @@ public final class TowerBaseBlock extends Block implements EntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    private static void sayLocked(Player player, TowerBaseBlockEntity base) {
+        player.displayClientMessage(Component.translatable("communicationscraft.tower.locked", base.ownerName()), true);
+    }
+
     /** Sneaking takes the last tape out again. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isSecondaryUseActive() && level.getBlockEntity(pos) instanceof TowerBaseBlockEntity base
                 && !base.tapes().isEmpty()) {
-            if (!level.isClientSide) player.getInventory().placeItemBackInInventory(base.removeTape());
+            if (!base.mayEdit(player)) sayLocked(player, base);
+            else if (!level.isClientSide) player.getInventory().placeItemBackInInventory(base.removeTape());
         } else if (level.isClientSide) {
             ClientHooks.openTowerScreen(pos);
         }

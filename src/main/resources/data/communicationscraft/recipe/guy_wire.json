@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  N",
+    " N ",
+    "N  "
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "result": {
+    "id": "communicationscraft:guy_wire",
+    "count": 6
+  }
+}

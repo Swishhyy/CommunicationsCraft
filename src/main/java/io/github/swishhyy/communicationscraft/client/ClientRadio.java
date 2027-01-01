@@ -66,7 +66,7 @@ public final class ClientRadio {
     private ClientRadio() {}
 
     public static void onState(ReceiverState state) {
-        if (receiver(state.pos()).isEmpty()) return;
+        if (!isThere(state.pos())) return;
         Receiver receiver = RECEIVERS.computeIfAbsent(state.pos(), pos -> new Receiver());
         receiver.state = state;
         receiver.updated = CLOCK.now();
@@ -135,7 +135,9 @@ public final class ClientRadio {
         receiver.playing = what;
         receiver.startedAt = startedAt;
         BlockPos pos = receiver.state.pos();
-        receiver.sound = new RadioSound(pos, receiver(pos).map(RadioOutputBlockEntity::hearingRange).orElse(1), () -> openOrSilence(what, opener), () -> receiver(pos).map(r -> r.volume() / 100.0).orElse(0.0));
+        boolean vehicle = pos.equals(ReceiverState.VEHICLE);
+        receiver.sound = new RadioSound(vehicle ? null : pos, receiver(pos).map(RadioOutputBlockEntity::hearingRange).orElse(1),
+                () -> openOrSilence(what, opener), () -> vehicle ? 1 : receiver(pos).map(r -> r.volume() / 100.0).orElse(0.0));
         Minecraft.getInstance().getSoundManager().play(receiver.sound);
     }
 
@@ -178,7 +180,7 @@ public final class ClientRadio {
         CLOCK.advance(System.nanoTime() / 1_000_000, Minecraft.getInstance().isPaused());
         tickInEar();
         RECEIVERS.entrySet().removeIf(entry -> {
-            boolean gone = receiver(entry.getKey()).isEmpty() || CLOCK.now() - entry.getValue().updated > STATE_TIMEOUT_MS;
+            boolean gone = !isThere(entry.getKey()) || CLOCK.now() - entry.getValue().updated > STATE_TIMEOUT_MS;
             if (gone) entry.getValue().silence();
             return gone;
         });
@@ -203,6 +205,11 @@ public final class ClientRadio {
         Receiver r = RECEIVERS.get(pos);
         return r != null && r.sound != null && !STATIC.equals(r.playing)
                 && Minecraft.getInstance().getSoundManager().isActive(r.sound);
+    }
+
+    private static boolean isThere(BlockPos pos) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return pos.equals(ReceiverState.VEHICLE) ? minecraft.player != null && minecraft.player.isPassenger() : receiver(pos).isPresent();
     }
 
     private static Optional<RadioOutputBlockEntity> receiver(BlockPos pos) {

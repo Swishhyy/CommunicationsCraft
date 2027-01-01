@@ -3,6 +3,7 @@ package io.github.swishhyy.communicationscraft.client;
 import java.util.Optional;
 import io.github.swishhyy.communicationscraft.block.CodedBlockEntity;
 import io.github.swishhyy.communicationscraft.network.ConfigureCode;
+import io.github.swishhyy.communicationscraft.network.Sos;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -18,12 +19,15 @@ final class CodeScreen extends PanelScreen {
     private final boolean offHand;
     private final Optional<String> message;
     private final String code;
+    private final boolean sos;
     private EditBox codeBox;
     private EditBox messageBox;
 
-    /** @param message empty if there is no message to edit */
-    CodeScreen(Component title, Optional<BlockPos> pos, boolean offHand, String code, Optional<String> message) {
-        super(title, 200, message.isPresent() ? 116 : 78);
+    /** @param message empty if there is no message to edit
+     *  @param sos whether to offer a button that calls for help */
+    CodeScreen(Component title, Optional<BlockPos> pos, boolean offHand, String code, Optional<String> message, boolean sos) {
+        super(title, 200, message.isPresent() ? 116 : sos ? 104 : 78);
+        this.sos = sos;
         this.pos = pos;
         this.offHand = offHand;
         this.code = code;
@@ -38,6 +42,11 @@ final class CodeScreen extends PanelScreen {
         setInitialFocus(codeBox);
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(left + 140, top + 35, 50, 20).build());
+        if (!sos) return;
+        addRenderableWidget(Button.builder(Component.translatable("communicationscraft.screen.sos"), b -> {
+            onClose();
+            PacketDistributor.sendToServer(new Sos(offHand));
+        }).bounds(left + 10, top + 76, 180, 20).build());
     }
 
     private EditBox box(EditBox old, int y, String key, int max, String value) {

@@ -33,7 +33,7 @@ public final class ModuleBlock extends Block {
     public ModuleBlock(Properties properties, TowerModule module) {
         super(properties);
         this.module = module;
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(BlockStateProperties.LIT, false));
     }
 
     /** The module on one side of a mast block. */
@@ -45,7 +45,7 @@ public final class ModuleBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, BlockStateProperties.LIT);
     }
 
     @Override
@@ -67,13 +67,27 @@ public final class ModuleBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
         super.onPlace(state, level, pos, oldState, moved);
-        notifyBase(state, level, pos);
+        if (!oldState.is(this)) notifyBase(state, level, pos);
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         super.onRemove(state, level, pos, newState, moved);
-        notifyBase(state, level, pos);
+        if (!newState.is(this)) notifyBase(state, level, pos);
+    }
+
+    /** Switches every floodlight on the mast that starts at a place. */
+    static void setLights(Level level, BlockPos mast, boolean lit) {
+        BlockPos.MutableBlockPos pos = mast.mutable();
+        for (; level.getBlockState(pos).is(ModContent.MAST); pos.move(0, 1, 0)) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockState state = level.getBlockState(pos.relative(side));
+                if (mounted(level, pos, side).filter(TowerModule.FLOODLIGHT::equals).isPresent()
+                        && state.getValue(BlockStateProperties.LIT) != lit) {
+                    level.setBlockAndUpdate(pos.relative(side), state.setValue(BlockStateProperties.LIT, lit));
+                }
+            }
+        }
     }
 
     private static void notifyBase(BlockState state, Level level, BlockPos pos) {

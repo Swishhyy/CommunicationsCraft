@@ -35,7 +35,10 @@ public final class TowerPartBlock extends Block {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         super.onRemove(state, level, pos, newState, moved);
-        if (!newState.is(this)) notifyBase(level, pos);
+        if (newState.is(this) || level.isClientSide) return;
+        notifyBase(level, pos);
+        // Nothing above a gap gets power.
+        ModuleBlock.setLights(level, pos.above(), false);
     }
 
     static void notifyBase(Level level, BlockPos pos) {

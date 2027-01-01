@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,14 +63,8 @@ public final class TrackStore extends SavedData {
     public Optional<Track> addRecording(byte[] wav, String title, UUID owner, String ownerName) {
         long used = entries.values().stream().filter(e -> !e.upload).mapToLong(e -> e.track.size()).sum();
         if (used + wav.length > Config.RECORDING_STORAGE_MEGABYTES.get() * 1024L * 1024L) return Optional.empty();
-        try {
-            Track track = new Track(HexFormat.of().formatHex(MusicLibrary.sha256().digest(wav)), title,
-                    AudioFormatType.WAV, wav.length, AudioProbe.durationMs(AudioFormatType.WAV, wav));
-            return add(new Entry(track, owner, ownerName, false), wav) ? Optional.of(track) : Optional.empty();
-        } catch (IOException e) {
-            CommunicationsCraft.LOGGER.error("Could not store a recording", e);
-            return Optional.empty();
-        }
+        Track track = Wav.describe(wav, title);
+        return add(new Entry(track, owner, ownerName, false), wav) ? Optional.of(track) : Optional.empty();
     }
 
     boolean add(Entry entry, byte[] data) {

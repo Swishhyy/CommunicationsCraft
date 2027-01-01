@@ -47,21 +47,22 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class FeatureGameTests {
     private static final String EMPTY = "empty";
+    private static final List<Direction> SIDES = List.of(Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH);
     private static final BlockPos BASE = new BlockPos(4, 2, 4);
     private static final int BOOT = 400;
     private static final int ON_AIR = 230;
 
     private FeatureGameTests() {}
 
-    private static TowerBaseBlockEntity tower(GameTestHelper helper, int frequency, TowerModule... modules) {
+    static TowerBaseBlockEntity tower(GameTestHelper helper, int frequency, TowerModule... modules) {
         TowerBaseBlockEntity base = RadioGameTests.tower(helper, 6, frequency);
-        for (int i = 0; i < modules.length; i++) mount(helper, 1 + i, modules[i]);
+        for (int i = 0; i < modules.length; i++) mount(helper, BASE, 1 + i / 4, SIDES.get(i % 4), modules[i]);
         return base;
     }
 
-    private static void mount(GameTestHelper helper, int height, TowerModule module) {
-        helper.setBlock(BASE.above(height).east(), ModContent.MODULES.get(module).get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+    static void mount(GameTestHelper helper, BlockPos base, int height, Direction side, TowerModule module) {
+        helper.setBlock(base.above(height).relative(side), ModContent.MODULES.get(module).get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, side));
     }
 
     private static TowerNetwork network(GameTestHelper helper) {
@@ -93,14 +94,16 @@ public final class FeatureGameTests {
         helper.runAfterDelay(ON_AIR, () -> {
             helper.assertValueEqual(base.modules().keySet(), Set.of(TowerModule.values()), "modules found");
             for (TowerModule module : TowerModule.values()) {
-                int range = Config.radius(module == TowerModule.AE2 ? Config.AE2_RANGE : Config.MODULE_RANGE, 1 + module.ordinal());
+                if (!module.hasRange()) continue;
+                int range = Config.radius(module == TowerModule.AE2 ? Config.AE2_RANGE : Config.MODULE_RANGE, 1 + module.ordinal() / 4);
                 TowerNetwork.Station station = network(helper).station(base.getBlockPos()).orElseThrow();
                 helper.assertTrue(station.covers(module, base.getBlockPos().east(range - 1)), module + " covers its range");
                 helper.assertFalse(station.covers(module, base.getBlockPos().east(range + 1)), module + " ends there");
             }
+            long powered = Arrays.stream(TowerModule.values()).filter(TowerModule::usesPower).count();
             int before = base.energy().getEnergyStored();
             helper.runAfterDelay(10, () -> {
-                int expected = 10 * (Config.TOWER_USAGE.get() + TowerModule.values().length * Config.MODULE_USAGE.get());
+                int expected = 10 * (Config.TOWER_USAGE.get() + (int) powered * Config.MODULE_USAGE.get() - base.windOutput());
                 helper.assertValueEqual(before - base.energy().getEnergyStored(), expected, "energy used with modules");
                 helper.setBlock(BASE.above(1).east(), Blocks.AIR);
                 helper.runAfterDelay(3, () -> {

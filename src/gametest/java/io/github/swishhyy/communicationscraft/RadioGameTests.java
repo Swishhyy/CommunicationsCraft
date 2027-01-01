@@ -294,7 +294,7 @@ public final class RadioGameTests {
         level.setBlockAndUpdate(far.above(2), ModContent.FM_ANTENNA.get().defaultBlockState());
         TowerBaseBlockEntity base = (TowerBaseBlockEntity) level.getBlockEntity(far);
         // Its own owner, or the towers of the other tests use up the chunk loading limit.
-        base.setOwner(UUID.randomUUID());
+        base.setOwner(UUID.randomUUID(), "Nobody");
         base.configure("Far", 892, 0);
         base.energy().receiveEnergy(Integer.MAX_VALUE, false);
         // The first boot needs a loaded chunk, as if the builder were still there.

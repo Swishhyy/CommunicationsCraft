@@ -57,6 +57,7 @@ public final class ClientSmokeTest {
     private static final BlockPos RECEIVER = BASE.east(3);
     private static final BlockPos SCREEN = BASE.offset(5, 0, 0);
     private static final BlockPos SPEAKER = BASE.offset(6, 0, 1);
+    private static boolean speakerPlayed;
     private static final int MAST = 9;
 
     private static Path upload;
@@ -93,6 +94,8 @@ public final class ClientSmokeTest {
     }
 
     private static void step(Minecraft minecraft, int tick) {
+        // For a while, because it is silent for a moment between two songs.
+        if (tick >= 500 && tick < 570) speakerPlayed |= ClientRadio.isPlayingMusic(SPEAKER);
         switch (tick) {
             case 40 -> onServer(minecraft, ClientSmokeTest::build);
             case 110 -> shot(minecraft, "1_booting");
@@ -136,17 +139,24 @@ public final class ClientSmokeTest {
                 RadarScreenBlockEntity screen = (RadarScreenBlockEntity) minecraft.level.getBlockEntity(SCREEN);
                 check(screen.isController() && screen.width() == 3 && screen.height() == 2, "the panels form one screen");
                 check(ClientMaps.find(Optional.of(SCREEN)).isPresent(), "the radar screen has a picture");
-                check(ClientRadio.isPlayingMusic(SPEAKER), "the speaker plays its tower");
                 shot(minecraft, "7_radar_screen");
             }
             case 521 -> onServer(minecraft, player -> ((RadarScreenBlockEntity) player.serverLevel().getBlockEntity(SCREEN))
                     .setMode(RadarScreenBlockEntity.Mode.STATUS));
-            case 570 -> shot(minecraft, "8_status_screen");
+            case 570 -> {
+                check(speakerPlayed, "the speaker plays its tower, but it has "
+                        + ClientRadio.state(SPEAKER) + " from a tower " + ((TowerBaseBlockEntity) minecraft.level.getBlockEntity(BASE)).status());
+                shot(minecraft, "8_status_screen");
+            }
             case 571 -> onServer(minecraft, player -> look(player, 13, -58.8, -2.4, 0, 30));
             case 585 -> shot(minecraft, "9_machines");
-            case 586 -> onServer(minecraft, player -> look(player, 4.5, -52, -3.5, 50, 15));
-            case 600 -> shot(minecraft, "10_modules");
-            case 601 -> ClientHooks.openMap(false);
+            case 586 -> onServer(minecraft, player -> look(player, 17.5, -58.8, -2.4, 0, 30));
+            case 595 -> shot(minecraft, "9_more_machines");
+            case 596 -> onServer(minecraft, player -> look(player, 4.5, -52, -3.5, 50, 15));
+            case 608 -> shot(minecraft, "10_modules");
+            case 609 -> ClientHooks.openTowerScreen(BASE);
+            case 615 -> shot(minecraft, "10_tower_screen");
+            case 616 -> ClientHooks.openMap(false);
             case 640 -> {
                 check(ClientMaps.find(Optional.empty()).filter(p -> p.view.colors().length > 0).isPresent(), "GPS shows a map");
                 shot(minecraft, "11_gps");
@@ -239,7 +249,7 @@ public final class ClientSmokeTest {
     private static void buildGadgets(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (TowerModule module : TowerModule.values()) {
-            level.setBlockAndUpdate(BASE.above(8 - module.ordinal()).relative(module.ordinal() % 2 == 0 ? Direction.NORTH : Direction.EAST),
+            level.setBlockAndUpdate(BASE.above(8 - module.ordinal() / 2).relative(module.ordinal() % 2 == 0 ? Direction.NORTH : Direction.EAST),
                     ModContent.MODULES.get(module).get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
                             module.ordinal() % 2 == 0 ? Direction.NORTH : Direction.EAST));
         }
@@ -247,9 +257,11 @@ public final class ClientSmokeTest {
         for (int x = 0; x < 3; x++) for (int y = 0; y < 2; y++) place(level, SCREEN.offset(-x, y, 0), ModContent.RADAR_SCREEN.get());
         for (int x = 2; x <= 5; x++) place(level, BASE.offset(x, 0, 1), ModContent.CABLE.get());
         place(level, BASE.offset(1, 0, 1), ModContent.CABLE.get());
+        place(level, BASE.offset(2, 1, 1), ModContent.STATION_SIGN.get());
         place(level, SPEAKER, ModContent.SPEAKER.get());
         List<Block> machines = List.of(ModContent.TAPE_RECORDER.get(), ModContent.REMOTE_TRANSMITTER.get(), ModContent.REMOTE_RECEIVER.get(),
-                ModContent.ALERT_SENSOR.get(), ModContent.JAMMER.get(), ModContent.AM_ANTENNA.get());
+                ModContent.ALERT_SENSOR.get(), ModContent.JAMMER.get(), ModContent.AM_ANTENNA.get(), ModContent.SIREN.get(),
+                ModContent.WARNING_LIGHT.get(), ModContent.GUY_WIRE.get(), ModContent.CATWALK.get());
         for (int i = 0; i < machines.size(); i++) place(level, BASE.offset(10 + i, 0, 0), machines.get(i));
         ((TowerBaseBlockEntity) level.getBlockEntity(BASE)).energy().receiveEnergy(50_000, false);
         ((CodedBlockEntity) level.getBlockEntity(BASE.offset(11, 0, 0))).configure("front door", "");
